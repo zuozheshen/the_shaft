@@ -57,8 +57,8 @@ func _ready() -> void:
 	elevator_runtime_state.initialize(initial_floor, movement_duration_seconds)
 	case_updated.emit()
 	# 未配置值班时正常空舱待机；后续流程由显式命令启动。
-	if initial_shift != null:
-		start_shift(initial_shift)
+	if initial_shift != null and not start_shift(initial_shift):
+		push_error("DemoFlowManager: 初始值班没有可启动的派单。")
 
 
 func _initialize_runtime_components() -> void:
@@ -82,6 +82,8 @@ func _initialize_runtime_components() -> void:
 
 
 func start_dispatch(dispatch_id: StringName) -> bool:
+	if is_elevator_moving():
+		return false
 	return _start_dispatch_internal(dispatch_id, true)
 
 
@@ -94,8 +96,9 @@ func _start_dispatch_internal(
 		push_error("DemoFlowManager: 无法开始不存在的派单：%s" % dispatch_id)
 		return false
 
+	var pickup_floor: String = ContentRegistry.normalize_floor_id(dispatch.pickup_floor_id)
 	var initial_phase: String = DispatchPhase.ARRIVED_AT_PICKUP \
-			if get_current_floor() == String(dispatch.pickup_floor_id) \
+			if get_current_floor() == pickup_floor \
 			else DispatchPhase.WAITING_FOR_PICKUP
 	if not dispatch_lifecycle.start_dispatch(dispatch, initial_phase):
 		return false
@@ -106,7 +109,7 @@ func _start_dispatch_internal(
 		initial_hint = "新派单已建立。\n当前楼层检测到等待乘客。\n可通过门外摄像头确认，或直接开启舱门。"
 	else:
 		initial_hint = "新派单已建立。\n%s 层检测到等待乘客。\n请前往接乘楼层。" \
-				% String(dispatch.pickup_floor_id)
+				% pickup_floor
 	ui_history_state.reset_for_new_dispatch(initial_hint)
 	var session := get_document_session_id()
 	document_session_changed.emit(session)
@@ -120,10 +123,12 @@ func _start_dispatch_internal(
 
 
 func start_shift(shift: ShiftDefinition) -> bool:
-	if not shift_runner.start_shift(shift):
-		push_error("DemoFlowManager: 无法开始空的值班资源。")
-		finish_shift()
+	# 确认有可接的派单之后才替换旧值班，拒绝请求时保留进度与结算。
+	if is_elevator_moving() or shift == null or not shift.dispatch_ids.any(
+		func(id: StringName) -> bool: return ContentRegistry.get_dispatch(String(id)) != null
+	):
 		return false
+	shift_runner.start_shift(shift)
 	return start_next_dispatch()
 
 
@@ -132,6 +137,8 @@ func start_next_dispatch() -> bool:
 
 
 func _start_next_dispatch_internal(should_emit_case_updated: bool) -> bool:
+	if is_elevator_moving():
+		return false
 	# 静态资源校验留在协调层；ShiftRunner 只提供顺序中的下一个 ID。
 	while true:
 		var dispatch_id: StringName = shift_runner.get_next_dispatch_id()
@@ -213,9 +220,9 @@ func _finish_shift_internal(should_emit_case_updated: bool) -> bool:
 	if not shift_runner.finish_shift():
 		return false
 	dispatch_lifecycle.clear()
-	document_session_changed.emit(0)
 	elevator_runtime_state.clear_target_floor()
 	ui_history_state.finish_shift()
+	document_session_changed.emit(0)
 	left_terminal_session_reset.emit(false)
 	left_terminal_section_updated.emit(LEFT_SECTION_SYSTEM_LOG)
 	shift_completed.emit()
@@ -226,8 +233,8 @@ func _finish_shift_internal(should_emit_case_updated: bool) -> bool:
 
 func clear_active_dispatch() -> void:
 	dispatch_lifecycle.clear()
-	document_session_changed.emit(0)
 	ui_history_state.clear_active_dispatch()
+	document_session_changed.emit(0)
 	left_terminal_session_reset.emit(false)
 	case_updated.emit()
 
@@ -309,7 +316,7 @@ func get_passenger_archive_text() -> String:
 
 func get_pickup_floor() -> String:
 	var dispatch: DispatchDefinition = get_active_dispatch()
-	return String(dispatch.pickup_floor_id) if dispatch != null else ""
+	return String(ContentRegistry.normalize_floor_id(dispatch.pickup_floor_id)) if dispatch != null else ""
 
 
 func _get_pickup_text(property_name: String) -> String:
@@ -939,7 +946,7 @@ func get_current_recommended_destinations() -> Array[String]:
 	if dispatch == null:
 		return []
 	if not is_passenger_onboard() and phase in pickup_phases:
-		var pickup_floor: String = String(dispatch.pickup_floor_id)
+		var pickup_floor: String = ContentRegistry.normalize_floor_id(dispatch.pickup_floor_id)
 		return [pickup_floor] if not pickup_floor.is_empty() else []
 
 	var candidates: Array[String] = []

@@ -37,6 +37,9 @@ var _runtime_materials: Dictionary = {}
 var _ambient_tint: Color = Color.WHITE
 
 
+var report_warning: Callable = push_warning
+
+
 func _ready() -> void:
 	# 图层路径由场景显式配置；单层失效时，其余图层仍可继续工作。
 	for layer_id in SUPPORTED_LAYER_IDS:
@@ -51,7 +54,7 @@ func get_supported_layer_ids() -> Array[StringName]:
 func get_layer_node(layer_id: StringName) -> MeshInstance3D:
 	var layer := _layer_nodes.get(layer_id) as MeshInstance3D
 	if layer == null:
-		push_warning("分层楼层切片找不到有效图层：%s" % layer_id)
+		report_warning.call("分层楼层切片找不到有效图层：%s" % layer_id)
 	return layer
 
 
@@ -72,7 +75,7 @@ func set_layer_texture(layer_id: StringName, texture: Texture2D) -> bool:
 	if runtime_material == null:
 		runtime_material = _create_runtime_material(layer_id, layer)
 		if runtime_material == null:
-			push_warning("图层 %s 无法建立独立运行时材质。" % layer_id)
+			report_warning.call("图层 %s 无法建立独立运行时材质。" % layer_id)
 			return false
 		_runtime_materials[layer_id] = runtime_material
 		layer.material_override = runtime_material
@@ -91,7 +94,7 @@ func set_layer_texture(layer_id: StringName, texture: Texture2D) -> bool:
 
 func apply_visual_profile(profile: FloorVisualProfile) -> bool:
 	if profile == null:
-		push_warning("分层楼层切片收到空 Profile，恢复共享场景默认状态。")
+		report_warning.call("分层楼层切片收到空 Profile，恢复共享场景默认状态。")
 		reset_visual_profile()
 		return false
 

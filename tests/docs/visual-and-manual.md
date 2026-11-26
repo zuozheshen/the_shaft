@@ -19,6 +19,93 @@ Headless 不验证字体可读性、D3D12 画面、音频或节奏；Godot AI �
 
 ## 实机预览
 
+### W 电子部门岗位证明
+
+在 Godot 打开 `res://tests/preview/w_role_card_preview.tscn` 后按 F6，或从仓库根目录运行：
+
+```powershell
+godot.cmd --path . --scene res://tests/preview/w_role_card_preview.tscn
+```
+
+从 703 接乘赵明远后自动并排打开电子岗位证和电子派工单。加 `-- --manual` 可从等待接乘开始。
+卡面填满阅读区，拖动角柄时阅读区始终按 560×350 的设计比例等比缩放。检查肖像框、身份、签注和工号都在卡面内。将鼠标悬停在岗位证窗口标题上，查看取得渠道、版本和原始出处。用 Tab 或手柄经过卡内字段，选取资质进入 A 槽，再从派工单取一项进入 B 槽。点 A 槽应回到卡内对应字段，右台和左台调阅记录仍可按旧路径阅读。
+
+在右窗先找 `181`、冷链补给和 `09:00–12:00`，再检查签发时间与完整单号。向左拖右下角缩小派工单，核对分区和字段位置等比缩放。点已引用的证据槽定位原字段，将鼠标悬停在派工单窗口标题上核对版本和来源。
+
+美术替换位于 `res://scenes/ui/documents/department_role_certificate.tscn` 的 `CardFace` 下。更换以下 `TextureRect` 的 `texture` 即可：
+
+| 节点 | 素材 |
+| --- | --- |
+| `CardArtwork` | 280×175 的电子底板和结构图形，显示为 560×350 |
+| `DepartmentMark` | 27×27 的独立后勤标识 |
+| `PhotoFrame/Portrait` | 70×85 的可替换中性像素肖像 |
+
+Aseprite 源为 `art_source/ui/documents/logistics_role_card_v1.aseprite`。`Screen_Base` 和 `Screen_Structure` 合成为底板，`Department_Mark` 和 `Portrait_Placeholder` 独立导出。姓名、职位、资质、签注和工号均由 Godot 填入。运行时 PNG 在 `assets/art/ui/documents/`，采用无损、无 mipmap 和 nearest 采样。
+
+从已保存的原生源导出到临时目录，以便先检查再替换对应 PNG：
+
+```powershell
+$src = 'art_source/ui/documents/logistics_role_card_v1.aseprite'
+$out = '.godot/role-card-export'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+& $env:ASEPRITE_PATH --batch --ignore-layer Department_Mark --ignore-layer Portrait_Placeholder $src --save-as "$out/role_card_chrome.png" | Out-Host
+& $env:ASEPRITE_PATH --batch --layer Department_Mark $src --crop '14,11,27,27' --save-as "$out/department_logistics_mark.png" | Out-Host
+& $env:ASEPRITE_PATH --batch --layer Portrait_Placeholder $src --crop '17,56,70,85' --save-as "$out/role_portrait_placeholder.png" | Out-Host
+```
+
+### W 文书布局原型
+
+在 Godot 打开 `res://tests/preview/w_document_layout_preview.tscn` 后按 F6。赵明远登舱后会自动打开同一 W 中的派工单与岗位证。
+在派工单点时段、在岗位证点资质，核对 A/B 角标及从槽回到原字段。用 Tab 或手柄经过两栏和横排卡片，确认焦点清晰。
+拖窄窗口，检查派工双栏的折行、卡片滚动与独立缩放。加 `-- --manual` 可以从 703 接乘开始，按正常路径调阅资料。
+
+```powershell
+godot.cmd --path . --scene res://tests/preview/w_document_layout_preview.tscn
+```
+
+现有阅读对照仍可运行。当班记录沿用现有样式，布局原型只识别岗位证明与物资转运派工单。
+
+### W 文书阅读对照
+
+在 Godot 打开 `res://tests/preview/w_reading_comparison_before.tscn`（改前）或
+`res://tests/preview/w_reading_comparison.tscn`（改后），按 F6。
+两边都从 703 接乘，自动走完登舱和关门，再并排打开派工单与当班记录。可打开「目录」→「乘客材料」查看岗位证明。
+
+```powershell
+# 改前
+godot.cmd --path . --scene res://tests/preview/w_reading_comparison_before.tscn
+# 改后
+godot.cmd --path . --scene res://tests/preview/w_reading_comparison.tscn
+# 改后，从 703 等待接乘开始，自己操作主台、左右台及 W
+godot.cmd --path . --scene res://tests/preview/w_reading_comparison.tscn -- --manual
+```
+
+- 先看并排的任务地点和时段，再开岗位证。观察三种纸面是否一眼可分，拖窄一窗后确认中文折行和独立滚动。
+- 在新版向下找「编号与来源」，确认人员编号、部门工号、派工单号及来源还可读。08:20 属于排班台账，08:25 出库与 08:26 回传属于总仓台账。
+- 在两窗各选 `181 层 · 冷链补给` 入槽，并从槽定位回原文。切换 W 和台位后核对焦点与原窗口，再试左台逐份调阅和右台 181 档案。
+- 验收字段样式时，先将鼠标移出文书正文，确认字段只留行首小点。将鼠标移动到一行右侧空白区，确认手形指针和文字附近的悬停提示。用 Tab 或手柄移到字段，确认焦点轮廓清晰。先选派工单、再选当班记录的目的地，原字段右侧应分别显示 A、B。清空左槽后检查 B 保持，点击右槽检查原字段定位。
+- 收起 W 后可正常拨杆运输。到 181 后开门，等实际离舱再关门结单。冷链滞留上限是这次测试派工单的文书内容。
+
+### 内容基准第一阶段
+
+在已导入的 Godot 4.7 项目根目录运行以下命令，从 703 层接乘赵明远并优先验证资料。
+
+```powershell
+godot.cmd --path . --scene res://tests/preview/verification_workspace_preview.tscn -- --content-baseline --case-b
+```
+
+1. 主台按 OPEN，等监控中的乘客登舱，再按 CLOSE。按 W，在「乘客材料」确认收到《部门岗位证明》和《物资转运当次派工单》，打开派工单。
+2. 收起 W，按 Q 转向左台。按「乘客档案」读《赵明远人员档案》，按「调阅」打开 W，确认其来自「人员记录」后关闭这一个窗口。收起 W，再按左台「乘客档案」切到《当班排班与工作任务记录》，按「调阅」。
+3. W 中按「整理」，把派工单和当班记录并排。逐窗滚动，核对单号 `LG-TR-4204-083`、人员编号 `P-07-204815`、部门工号 `LG-02-1184`、目的地 181 及 `第 42 周期第 04 日 09:00–12:00`。派工原文顶部显示签发来源及版本，当班记录的正文在字段区下方。检查 08:10 签发、08:20 更新以及 08:25 出库和 08:26 回传。
+4. 分别点击两窗的「目的地：181 层」字段入槽，可点槽卡定位回原文。按「质疑」应显示「暂未找到需要进一步说明的依据。」槽内引用保留，主监视器保持静默。可清空槽位，再用另一对字段复查。
+5. 收起 W，从左台按 E 回主台，转向完成后再按 E 到右台。在实体键盘输入 `181`，确认摘要显示「后勤物资接收」，再按「调阅档案」确认 W 打开《181 楼层档案》。收起 W 后可直接拨杆去 181。要验证改送，先清空并输入 `901`，拨杆到站后保持门关着，再输入 `181` 并拨杆。到 181 再回主台 OPEN，等观察到乘客离舱后 CLOSE 结单。
+
+去掉 `--case-b` 可从 402 层开始完整两单。林秀英登舱时自动提交空批次。等乘客登舱后关门，直接用右台输入 `901` 并拨杆，到站后 OPEN，等离舱再 CLOSE。下一单自动开始，按右台拨杆去 `703` 接乘赵明远。
+
+阅读时对照默认窗口和并排窗口的中文字形、长字段换行、中英文混排，以及时间范围的辨认度。观察两窗滚动是否独立，首屏到可入槽的关键字段要滚几次，字段选中后槽卡与原文定位是否清楚，收起 W 后左台原阅读位置是否保留。可分别用 1080p 和常用小窗口试读。
+
+本夹具在 B 中启用现有字段控件，业务仍使用普通空规则派单和真实质疑入口。自动专项通过 `--content-baseline-only` 运行，见[定向结果判定](runner.md#定向结果判定)。
+
 ### 三文件陈述拖选原型
 
 在 Godot 中运行 `res://tests/preview/statement_selection_preview.tscn`。

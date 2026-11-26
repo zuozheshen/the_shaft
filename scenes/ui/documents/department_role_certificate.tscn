@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/department_role_certificate.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/documents/role_card_chrome.png" id="2_chrome"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/documents/department_logistics_mark.png" id="3_mark"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/documents/role_portrait_placeholder.png" id="4_portrait"]
+
+[sub_resource type="StyleBoxFlat" id="Style_surface"]
+bg_color = Color(0.7647, 0.8157, 0.7647, 1)
+
+[node name="DepartmentRoleCertificate" type="Control"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 0
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("1_card")
+
+[node name="CardFace" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 560.0
+offset_bottom = 350.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_surface")
+
+[node name="CardArtwork" type="TextureRect" parent="CardFace"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 560.0
+offset_bottom = 350.0
+mouse_filter = 2
+texture = ExtResource("2_chrome")
+expand_mode = 1
+
+[node name="DepartmentMark" type="TextureRect" parent="CardFace"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 82.0
+offset_bottom = 76.0
+mouse_filter = 2
+texture = ExtResource("3_mark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardTitle" type="Label" parent="CardFace"]
+layout_mode = 0
+offset_left = 108.0
+offset_top = 14.0
+offset_right = 492.0
+offset_bottom = 53.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8588, 0.8941, 0.8392, 1)
+theme_override_font_sizes/font_size = 31
+
+[node name="Issuer" type="Label" parent="CardFace"]
+layout_mode = 0
+offset_left = 109.0
+offset_top = 56.0
+offset_right = 492.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.664, 0.742, 0.693, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="PhotoFrame" type="Control" parent="CardFace"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 106.0
+offset_right = 180.0
+offset_bottom = 286.0
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="CardFace/PhotoFrame"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 146.0
+offset_bottom = 176.0
+mouse_filter = 2
+texture = ExtResource("4_portrait")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="IdentityFields" type="VBoxContainer" parent="CardFace"]
+layout_mode = 0
+offset_left = 205.0
+offset_top = 112.0
+offset_right = 536.0
+offset_bottom = 269.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Endorsement" type="VBoxContainer" parent="CardFace"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 299.0
+offset_right = 295.0
+offset_bottom = 337.0
+mouse_filter = 2
+
+[node name="DepartmentNumber" type="VBoxContainer" parent="CardFace"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 302.0
+offset_right = 542.0
+offset_bottom = 337.0
+mouse_filter = 2

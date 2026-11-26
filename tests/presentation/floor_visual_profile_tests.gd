@@ -115,10 +115,12 @@ func _test_complete_overwrite(r: Variant, tree: SceneTree) -> void:
 	r.assert_equal("楼层 getter / 004", &"004", stage.get_current_floor_visual_id())
 	for invalid_multiplier in [-1.0, INF, NAN]:
 		b.light_energy_multiplier = invalid_multiplier
-		stage.apply_floor_visual_profile(b)
+		await r.check_warnings(b, ["楼层视觉 004 的灯光倍率无效，使用 1.0。"],
+			stage.apply_floor_visual_profile.bind(b))
 		r.assert_equal("灯光 / 非法倍率安全回基础值", base_energy, light.light_energy)
 	stage.apply_floor_visual_profile(a)
-	r.assert_false("楼层覆盖 / null 安全失败", stage.apply_floor_visual_profile(null))
+	r.assert_false("楼层覆盖 / null 安全失败", await r.check_warnings(slice,
+		["分层楼层切片收到空 Profile，恢复共享场景默认状态。"], stage.apply_floor_visual_profile.bind(null)))
 	r.assert_equal("楼层覆盖 / null 恢复安全默认", original, _snapshot(stage))
 	r.assert_equal("楼层覆盖 / null 清除旧 getter", null, stage.get_current_floor_visual_profile())
 	r.assert_equal("楼层覆盖 / null 清除旧编号", "---", label.text)
@@ -170,15 +172,24 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 	duplicate.floor_id = &"004"
 	duplicate.front_left_visible = false
 	coordinator.floor_visual_profiles.append_array([null, FloorVisualProfile.new(), duplicate])
+	var console := preload("res://scenes/ui/ConsoleInterface.tscn").instantiate() as ConsoleInterface
+	var destination := preload("res://scenes/ui/DestinationControlInterface.tscn").instantiate() as DestinationControlInterface
+	manager.add_child(console)
+	manager.add_child(destination)
 	r.add_child(manager)
 	r.add_child(stage)
 	r.add_child(coordinator)
-	coordinator.setup(manager, null, null, stage)
+	await r.check_warnings(coordinator, [
+		"监控表现协调器跳过了空 Profile 或空 floor_id。",
+		"监控表现协调器跳过了空 Profile 或空 floor_id。",
+		"监控表现协调器跳过了重复楼层 Profile：004",
+	], coordinator.setup.bind(manager, console, destination, stage))
 	r.assert_equal("楼层初始化 / 使用当前实际 004", &"004", stage.get_current_floor_visual_id())
 	for profile in original_profiles:
 		if profile.floor_id == &"004":
 			r.assert_equal("楼层索引 / 重复项保留首个", profile, stage.get_current_floor_visual_profile())
-	coordinator.setup(manager, null, null, stage)
+	coordinator.floor_visual_profiles = original_profiles.duplicate()
+	coordinator.setup(manager, console, destination, stage)
 	r.assert_equal("楼层初始化 / 重复 setup 仅一条到站连接",
 			1, manager.elevator_movement_completed.get_connections().size())
 	var ordering := {"seen": false, "correct": true}
@@ -218,8 +229,11 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 				(stage.get_node(stage.floor_label_path) as Label3D).text)
 
 	# 删除一个已注册业务楼层的表现配置，业务仍可正常完成移动。
-	coordinator.floor_visual_profiles = []
-	coordinator.setup(manager, null, null, stage)
+	for profile in original_profiles:
+		if profile.floor_id == &"004":
+			coordinator.floor_visual_profiles.erase(profile)
+	coordinator.setup(manager, console, destination, stage)
+	stage.apply_floor_visual_profile(original_fallback)
 	var fallback_base := _snapshot(stage)
 	var dirty_profile := FloorVisualProfile.new()
 	dirty_profile.floor_id = &"old"
@@ -231,7 +245,8 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 	stage.apply_floor_visual_profile(dirty_profile)
 	var travel := manager.request_travel_to_floor("004")
 	if manager.is_elevator_moving():
-		await manager.elevator_movement_completed
+		await r.check_warnings(coordinator, ["监控表现协调器找不到楼层 Profile：004，使用 fallback。"],
+			func() -> void: await manager.elevator_movement_completed)
 	r.assert_true("fallback / 缺视觉不阻止业务抵达", travel.succeeded and manager.get_current_floor() == "004")
 	r.assert_equal("fallback / 不残留旧视觉", fallback_base, _snapshot(stage))
 	r.assert_equal("fallback / 标签保留真实编号", "004",
@@ -243,7 +258,8 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 	custom_fallback.light_energy_multiplier = 0.7
 	custom_fallback.display_label = "不应显示的模板名称"
 	coordinator.fallback_floor_visual_profile = custom_fallback
-	coordinator.setup(manager, null, null, stage)
+	await r.check_warnings(coordinator, ["监控表现协调器找不到楼层 Profile：004，使用 fallback。"],
+		coordinator.setup.bind(manager, console, destination, stage))
 	r.assert_equal("fallback / 使用导出的自定义色调", custom_fallback.ambient_tint,
 			stage.get_current_floor_visual_profile().ambient_tint)
 	r.assert_false("fallback / 使用导出的显隐",
@@ -259,12 +275,14 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 	r.add_child(empty_manager)
 	empty_manager.finish_shift()
 	coordinator.fallback_floor_visual_profile = null
-	coordinator.setup(empty_manager, null, null, stage)
+	await r.check_warnings(coordinator, ["监控表现协调器找不到楼层 Profile：099，使用 fallback。"],
+		coordinator.setup.bind(empty_manager, console, destination, stage))
 	r.assert_equal("fallback / 无默认资源也清理状态", fallback_base, _snapshot(stage))
 	r.assert_equal("fallback / 未知楼层 setup 保留编号", &"099", stage.get_current_floor_visual_id())
 	r.assert_equal("重复 setup / 断开旧 Manager", 0, manager.elevator_movement_completed.get_connections().size())
 	empty_manager.elevator_runtime_state.request_movement("098")
-	await empty_manager.elevator_movement_completed
+	await r.check_warnings(coordinator, ["监控表现协调器找不到楼层 Profile：098，使用 fallback。"],
+		func() -> void: await empty_manager.elevator_movement_completed)
 	r.assert_equal("fallback / 无派单到站仍切换真实编号", &"098", stage.get_current_floor_visual_id())
 	r.assert_false("fallback / 无派单仍保持乘客隐藏", stage.get_current_passenger_visual().visible)
 	coordinator.queue_free()
@@ -379,7 +397,8 @@ func _test_missing_light(r: Variant, tree: SceneTree) -> void:
 	var stage := STAGE.instantiate() as MonitorStageController3D
 	TestContent.prepare_visual(stage)
 	stage.floor_light_path = NodePath("不存在的门外灯")
-	r.add_child(stage)
+	await r.check_warnings(stage, ["监控摄影棚缺少有效门外灯：不存在的门外灯，将仅应用切片和标签。"],
+		r.add_child.bind(stage))
 	var profile := FloorVisualProfile.new()
 	profile.floor_id = &"004"
 	r.assert_true("灯光降级 / 缺灯仍可应用视觉", stage.apply_floor_visual_profile(profile))
@@ -419,7 +438,8 @@ func _test_texture_material_restore(r: Variant, tree: SceneTree) -> void:
 	r.assert_true("材质恢复 / null 纹理恢复原 threshold", is_equal_approx(material.alpha_scissor_threshold, 0.37))
 	r.assert_equal("材质恢复 / null 纹理恢复基色", original.albedo_color, material.albedo_color)
 	stage.apply_floor_visual_profile(tinted)
-	stage.apply_floor_visual_profile(null)
+	await r.check_warnings(slice, ["分层楼层切片收到空 Profile，恢复共享场景默认状态。"],
+		stage.apply_floor_visual_profile.bind(null))
 	r.assert_equal("材质恢复 / reset 恢复原 override 对象", original, layer.material_override)
 	stage.queue_free()
 	await tree.process_frame

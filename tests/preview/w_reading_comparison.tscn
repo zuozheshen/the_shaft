@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/preview/w_reading_comparison.gd" id="1_preview"]
+
+[node name="WReadingComparison" type="Node"]
+script = ExtResource("1_preview")

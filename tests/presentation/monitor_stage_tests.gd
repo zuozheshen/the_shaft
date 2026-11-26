@@ -57,11 +57,13 @@ func _test_layered_floor_slice(
 	test_runner.assert_equal(
 		"LayeredFloorSlice25D / 无效 ID 返回 null",
 		null,
-		slice.get_layer_node(&"invalid")
+		await test_runner.check_warnings(slice, ["分层楼层切片找不到有效图层：invalid"],
+			slice.get_layer_node.bind(&"invalid"))
 	)
 	test_runner.assert_false(
 		"LayeredFloorSlice25D / 无效 ID 可见性设置安全失败",
-		slice.set_layer_visible(&"invalid", false)
+		await test_runner.check_warnings(slice, ["分层楼层切片找不到有效图层：invalid"],
+			slice.set_layer_visible.bind(&"invalid", false))
 	)
 
 	var far_layer := slice.get_layer_node(LayeredFloorSlice25D.LAYER_FAR)
@@ -174,7 +176,8 @@ func _test_passenger_visual(
 	)
 	test_runner.assert_false(
 		"PassengerVisual3D / 空 Profile 安全失败",
-		visual.apply_profile(null)
+		await test_runner.check_warnings(visual, ["乘客视觉拒绝空的表现 Profile。"],
+			visual.apply_profile.bind(null))
 	)
 
 	var root_transform_before_profile := visual.transform
@@ -313,7 +316,8 @@ func _test_monitor_stage_controller(
 	test_runner.assert_equal(
 		"MonitorStageController3D / 空 PackedScene 安全失败",
 		null,
-		stage.replace_floor_slice(null)
+		await test_runner.check_warnings(stage, ["监控摄影棚拒绝空的楼层切片场景。"],
+			stage.replace_floor_slice.bind(null))
 	)
 
 	var invalid_root := Node3D.new()
@@ -323,7 +327,8 @@ func _test_monitor_stage_controller(
 	test_runner.assert_equal(
 		"MonitorStageController3D / 无效场景不会替换切片",
 		null,
-		stage.replace_floor_slice(invalid_scene)
+		await test_runner.check_warnings(stage, ["楼层切片场景根节点必须是 LayeredFloorSlice25D，保留当前切片。"],
+			stage.replace_floor_slice.bind(invalid_scene))
 	)
 	test_runner.assert_equal(
 		"MonitorStageController3D / 无效替换保留旧切片",
@@ -430,7 +435,8 @@ func _test_monitor_stage_controller(
 	)
 	test_runner.assert_false(
 		"MonitorStageController3D / 无效乘客位置安全失败",
-		stage.set_passenger_position(&"invalid")
+		await test_runner.check_warnings(stage, ["监控摄影棚拒绝无效乘客位置：invalid"],
+			stage.set_passenger_position.bind(&"invalid"))
 	)
 	test_runner.assert_equal(
 		"MonitorStageController3D / 位置切换保留挂载点缩放",
@@ -446,12 +452,14 @@ func _test_monitor_stage_controller(
 	test_runner.assert_equal(
 		"MonitorStageController3D / 空乘客场景安全失败",
 		null,
-		stage.replace_passenger_visual(null)
+		await test_runner.check_warnings(stage, ["监控摄影棚拒绝空的乘客视觉场景。"],
+			stage.replace_passenger_visual.bind(null))
 	)
 	test_runner.assert_equal(
 		"MonitorStageController3D / 无效乘客场景不会替换旧乘客",
 		null,
-		stage.replace_passenger_visual(invalid_scene)
+		await test_runner.check_warnings(stage, ["乘客视觉场景根节点必须是 PassengerVisual3D，保留当前乘客。"],
+			stage.replace_passenger_visual.bind(invalid_scene))
 	)
 	test_runner.assert_equal(
 		"MonitorStageController3D / 无效替换保留旧乘客",

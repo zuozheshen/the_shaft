@@ -89,7 +89,8 @@ func _test_low_level_passenger_timeline(
 	)
 	test_runner.assert_false(
 		"乘客时间线 / 门未开启时拒绝登舱",
-		stage.request_passenger_boarding()
+		await test_runner.check_warnings(stage, ["监控摄影棚无法开始登舱：舱门尚未完全开启。"],
+			stage.request_passenger_boarding)
 	)
 	test_runner.assert_true(
 		"乘客时间线 / 可同步为完全开门",
@@ -146,13 +147,15 @@ func _test_low_level_passenger_timeline(
 	)
 	test_runner.assert_false(
 		"乘客时间线 / CABIN 状态拒绝再次登舱",
-		stage.request_passenger_boarding()
+		await test_runner.check_warnings(stage, ["监控摄影棚只允许处于门外等待状态的乘客开始登舱。"],
+			stage.request_passenger_boarding)
 	)
 
 	stage.sync_door_presentation(false)
 	test_runner.assert_false(
 		"乘客时间线 / 门未开启时拒绝离舱",
-		stage.request_passenger_disembark()
+		await test_runner.check_warnings(stage, ["监控摄影棚无法开始离舱：舱门尚未完全开启。"],
+			stage.request_passenger_disembark)
 	)
 	stage.sync_door_presentation(true)
 	state_changes.clear()
@@ -222,7 +225,8 @@ func _test_low_level_passenger_timeline(
 	)
 	test_runner.assert_false(
 		"乘客时间线 / EXITED 状态拒绝再次离舱",
-		stage.request_passenger_disembark()
+		await test_runner.check_warnings(stage, ["监控摄影棚只允许舱内乘客开始离舱。"],
+			stage.request_passenger_disembark)
 	)
 	test_runner.assert_true(
 		"乘客时间线 / snap hidden 保持节点并切换 HIDDEN",
@@ -274,7 +278,9 @@ func _test_coordinator_complete_shift(
 	console.set_demo_flow_manager(manager)
 	console.set_monitor_stage_controller(stage)
 	destination.set_demo_flow_manager(manager)
-	coordinator.setup(manager, console, destination, stage)
+	await test_runner.check_warnings(coordinator, ["监控表现协调器跳过了重复的乘客 Profile：TEST_PERSON_001"],
+		coordinator.setup.bind(manager, console, destination, stage))
+	coordinator.passenger_visual_profiles.erase(duplicate_profile)
 	manager.set_travel_busy_query(coordinator.is_presentation_busy)
 	# 重接线后协调器的监听顺序会改变。等本次到站信号处理完再检查画面。
 	manager.elevator_movement_completed.connect(func(arrived_floor: String) -> void:
@@ -434,7 +440,8 @@ func _test_coordinator_complete_shift(
 
 	var exit_anchor := stage._outside_exit_anchor
 	stage._outside_exit_anchor = null
-	manager.request_finish_dropoff_feedback()
+	await test_runner.check_warnings(stage, ["监控摄影棚无法开始离舱：移动参考点不可用。"],
+		manager.request_finish_dropoff_feedback)
 	test_runner.assert_true("离舱恢复 / 缺少离场锚点时恢复到舱内",
 		manager.get_case_phase() == DispatchPhase.ARRIVED_AT_DESTINATION
 		and manager.is_passenger_onboard()
@@ -448,7 +455,8 @@ func _test_coordinator_complete_shift(
 	_advance_door_animation(stage)
 	var cabin_anchor := stage._cabin_position_anchor
 	stage._cabin_position_anchor = null
-	stage.cancel_passenger_movement()
+	await test_runner.check_warnings(stage, ["监控摄影棚无法恢复乘客稳定表现：乘客视觉或参考点不可用。"],
+		stage.cancel_passenger_movement)
 	test_runner.assert_true("离舱恢复 / 取消且舱内锚点缺失时继续阻止关门",
 		manager.needs_disembark_recovery() and not manager.request_close_cabin_door().succeeded)
 	stage._cabin_position_anchor = cabin_anchor
@@ -571,7 +579,10 @@ func _test_missing_presentation_degradation(
 	await tree.process_frame
 	destination.set_demo_flow_manager(manager)
 
-	coordinator.setup(manager, null, destination, null)
+	await test_runner.check_warnings(coordinator, [
+		"监控表现协调器缺少 ConsoleInterface，门控业务仍可继续运行。",
+		"监控表现协调器缺少 MonitorStageController3D，将跳过三维表现。",
+	], coordinator.setup.bind(manager, null, destination, null))
 	destination.set_monitor_presentation_coordinator(coordinator)
 	var boarding_effects: Array[StringName] = [
 		FlowCommandResult.PASSENGER_BOARDED,

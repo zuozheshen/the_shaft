@@ -240,8 +240,9 @@ func _document_key(document: Dictionary) -> String:
 
 
 func _reading_key() -> String:
-	return _document_key(_current_document()) if _current_section == Section.PASSENGER_RECORD \
-			and not _documents.is_empty() else String(SECTION_SYSTEM_LOG)
+	if _current_section == Section.SYSTEM_LOG:
+		return String(SECTION_SYSTEM_LOG)
+	return String(SECTION_PASSENGER_RECORD) if _documents.is_empty() else _document_key(_current_document())
 
 
 func _save_reading_position() -> void:

@@ -5,6 +5,9 @@ extends RefCounted
 var _active_dispatch: ActiveDispatchState
 
 
+var report_warning: Callable = push_warning
+
+
 func start_dispatch(
 		dispatch: DispatchDefinition,
 		initial_phase: String = DispatchPhase.WAITING_FOR_PICKUP
@@ -47,13 +50,13 @@ func get_phase() -> String:
 func try_set_phase(next_phase: String) -> bool:
 	var previous_phase: String = get_phase()
 	if _active_dispatch == null:
-		push_warning(
+		report_warning.call(
 			"DemoFlowManager: 当前无派单，无法修改派单阶段：%s -> %s"
 			% [previous_phase, next_phase]
 		)
 		return false
 	if not DispatchPhase.is_valid(next_phase):
-		push_warning(
+		report_warning.call(
 			"DemoFlowManager: 目标派单阶段无效：%s -> %s"
 			% [previous_phase, next_phase]
 		)
@@ -61,7 +64,7 @@ func try_set_phase(next_phase: String) -> bool:
 	if previous_phase == next_phase:
 		return true
 	if not DispatchPhase.can_transition(previous_phase, next_phase):
-		push_warning(
+		report_warning.call(
 			"DemoFlowManager: 不允许派单阶段转换：%s -> %s"
 			% [previous_phase, next_phase]
 		)
@@ -129,7 +132,7 @@ func is_cabin_door_closed_after_boarding() -> bool:
 
 func set_validated_floor(floor_id: String) -> bool:
 	if _active_dispatch == null:
-		push_warning("DemoFlowManager: 当前无派单，无法记录楼层验证。")
+		report_warning.call("DemoFlowManager: 当前无派单，无法记录楼层验证。")
 		return false
 	_active_dispatch.validated_floor_id = StringName(floor_id.strip_edges())
 	return true
@@ -142,7 +145,7 @@ func get_validated_floor() -> String:
 
 func set_selected_target_floor(floor_id: String) -> bool:
 	if _active_dispatch == null:
-		push_warning("DemoFlowManager: 当前无派单，无法记录目标楼层。")
+		report_warning.call("DemoFlowManager: 当前无派单，无法记录目标楼层。")
 		return false
 	_active_dispatch.selected_target_floor_id = StringName(floor_id.strip_edges())
 	return true

@@ -2,6 +2,8 @@ class_name DocumentWindow
 extends PanelContainer
 ## 窗口固定到一个已取得版本；移动、滚动与焦点均为本单 UI 状态。
 const STYLE := preload("res://scripts/ui/terminal_ui_style.gd")
+const FIELD_CONTROL := preload("res://scripts/ui/document_field_control.gd")
+const BODY_RENDERER := preload("res://scripts/ui/document_body_renderer.gd")
 
 signal closing
 signal raised
@@ -30,6 +32,7 @@ var _version_actions: HBoxContainer
 var _title_bar: PanelContainer
 var close_button: Button
 var body: VBoxContainer
+var _fixed_aspect: float = 0.0
 var _drag_mode: int = 0
 var _drag_start: Vector2
 var _start_rect: Rect2
@@ -85,6 +88,7 @@ func _ready() -> void:
 	scroll.focus_mode = Control.FOCUS_ALL
 	scroll.gui_input.connect(_body_input)
 	scroll.add_theme_stylebox_override("panel", STYLE.box(STYLE.PAPER, STYLE.EDGE, 0, 20, 9))
+	scroll.theme_changed.connect(_refresh_field_styles)
 	layout.add_child(scroll)
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -107,7 +111,7 @@ func _ready() -> void:
 	grip.add_theme_color_override("font_color", STYLE.INK)
 	grip.size_flags_horizontal = Control.SIZE_SHRINK_END
 	grip.size_flags_vertical = Control.SIZE_SHRINK_END
-	grip.gui_input.connect(_grip_input)
+	grip.gui_input.connect(_grip_input.bind(grip))
 	add_child(grip)
 	gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:
@@ -127,21 +131,6 @@ func _button(parent: Node, text: String) -> Button:
 	parent.add_child(result)
 	return result
 
-func _text(text: String) -> Label:
-	var label := _detached_text(text)
-	body.add_child(label)
-	return label
-
-
-func _detached_text(text: String) -> Label:
-	var label := Label.new()
-	label.add_theme_color_override("font_color", STYLE.INK)
-	label.text = text
-	label.add_theme_constant_override("line_spacing", 5)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
-
 func show_document(value: Dictionary, latest: int) -> void:
 	receipt = value.duplicate(true)
 	var doc: Dictionary = receipt.document
@@ -160,60 +149,35 @@ func show_document(value: Dictionary, latest: int) -> void:
 	if not statement_blocks.is_empty():
 		_render_statements(doc)
 		return
-	_render_document(doc)
+	_fixed_aspect = BODY_RENDERER.render(body, doc, _render_field)
+	if _fixed_aspect > 0.0:
+		var work_order: bool = doc.material_type == "transfer_work_order"
+		var reader := Color("#49392d") if work_order else Color("#29332f")
+		title_label.tooltip_text = BODY_RENDERER.metadata_tooltip(receipt)
+		if work_order:
+			title_label.tooltip_text += "\n来源机构：" + String(doc.source.source_id)
+		body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		add_theme_stylebox_override("panel", STYLE.box(reader, STYLE.EDGE, 1, 2, 2))
+		scroll.add_theme_stylebox_override("panel", STYLE.box(reader, STYLE.EDGE, 0, 0, 0))
+		# 标题或版本操作的高度改变后，正文仍沿用单据比例。
+		(scroll.get_parent() as VBoxContainer).minimum_size_changed.connect(constrain)
 
 
-func _render_document(doc: Dictionary) -> void:
-	# 模板只分派布局。原文和引用仍绑定取得时的版本快照。
-	var kind: String = doc.source.kind
-	match kind:
-		"system_reference":
-			var prose := _text(doc.original_text)
-			prose.add_theme_font_override("font", STYLE.font(["Noto Serif SC", "SimSun"]))
-			prose.add_theme_constant_override("line_spacing", 8)
-		"personnel_record", "duty_record":
-			_render_fields(doc, true)
-			body.add_child(HSeparator.new())
-			_text(doc.original_text)
-		"floor_archive":
-			if not String(doc.owner_id).is_empty():
-				var number := _text(doc.owner_id)
-				number.add_theme_font_override("font", STYLE.font(["Consolas", "Cascadia Mono"]))
-				number.add_theme_font_size_override("font_size", 54)
-			body.add_child(HSeparator.new())
-			_render_fields(doc, true)
-			_text(doc.original_text)
-		"call_excerpt":
-			_quote_card().add_child(_detached_text(doc.original_text))
-		_:
-			# 乘客原件和未知类型保留来源本身的标题、换行和字段顺序。
-			_text(doc.original_text)
-	if not kind in ["personnel_record", "duty_record", "floor_archive"]:
-		_render_fields(doc, false)
-
-
-func _quote_card() -> PanelContainer:
-	var panel := PanelContainer.new()
-	var rule := STYLE.box(STYLE.HOVER, STYLE.PICKED, 0, 14, 10)
-	rule.border_width_left = 4
-	panel.add_theme_stylebox_override("panel", rule)
-	body.add_child(panel)
-	return panel
-
-
-func _render_fields(doc: Dictionary, ruled: bool) -> void:
-	if not doc.fields.is_empty():
-		body.add_child(HSeparator.new())
-	for field_id: String in doc.fields:
-		var field: Dictionary = doc.fields[field_id]
-		var label := _detached_text(field.display_value)
-		_field_labels[field_id] = label
-		if review_enabled and field.has_value:
-			_add_review_row(field_id, label, ruled)
-		else:
-			body.add_child(label)
-			if ruled:
-				body.add_child(HSeparator.new())
+func _render_field(parent: Control, field: Dictionary, surface := Color.TRANSPARENT) -> Label:
+	var label := BODY_RENDERER.text_label(field.display_value)
+	var field_id: String = field.field_id
+	_field_labels[field_id] = label
+	if review_enabled and field.has_value:
+		var row := FIELD_CONTROL.new()
+		row.configure(label, document_ref.merged({"field_id": field_id}), surface)
+		parent.add_child(row)
+		row.reference_requested.connect(review_field_requested.emit)
+		row.button.focus_entered.connect(func() -> void: scroll.ensure_control_visible(row))
+		_review_buttons.append(row.button)
+		_refresh_field_style(field_id)
+	else:
+		parent.add_child(label)
+	return label
 
 
 func focus_controls() -> Array[Control]:
@@ -261,10 +225,13 @@ func _title_input(event: InputEvent) -> void:
 			_drag_mode = 0
 		accept_event()
 
-func _grip_input(event: InputEvent) -> void:
+func _grip_input(event: InputEvent, grip: Button) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_begin_drag(2)
+			if _fixed_aspect > 0.0:
+				# 角柄按下和后续移动都用同一个视口坐标系。
+				_drag_start = grip.get_global_transform_with_canvas() * event.position
 		else:
 			_drag_mode = 0
 		accept_event()
@@ -290,6 +257,8 @@ func _input(event: InputEvent) -> void:
 		if _drag_mode == 1:
 			position = _start_rect.position + change
 		else:
+			if _fixed_aspect > 0.0:
+				change = change.project(Vector2(_fixed_aspect, 1.0))
 			size = (_start_rect.size + change).max(custom_minimum_size)
 		constrain()
 		geometry_changed.emit()
@@ -299,7 +268,17 @@ func constrain() -> void:
 	var area := (get_parent() as Control).size
 	if area.x <= 0 or area.y <= 0:
 		return
-	size = size.min(area)
+	var bounds := size.min(area)
+	if _fixed_aspect > 0.0:
+		var chrome := get_theme_stylebox("panel").get_minimum_size() + scroll.get_theme_stylebox("panel").get_minimum_size()
+		var layout := scroll.get_parent() as VBoxContainer
+		chrome.y += layout.get_minimum_size().y - scroll.get_combined_minimum_size().y
+		# 让阅读区等比缩放，标题和缩放角柄保持自己的高度。
+		var available := bounds - chrome
+		var minimum := get_combined_minimum_size() - chrome
+		var height := maxf(minf(available.x / _fixed_aspect, available.y), maxf(minimum.x / _fixed_aspect, minimum.y))
+		bounds = chrome + Vector2(_fixed_aspect, 1.0) * height
+	size = bounds
 	position = position.clamp(Vector2.ZERO, (area - size).max(Vector2.ZERO))
 
 func set_history(refs: Array[Dictionary]) -> void:
@@ -370,7 +349,7 @@ func _render_statements(doc: Dictionary) -> void:
 	_quote_body.add_theme_color_override("font_readonly_color", STYLE.INK)
 	_quote_body.add_theme_color_override("current_line_color", Color("#ccad7c"))
 	_quote_body.gui_input.connect(_quote_input)
-	_quote_card().add_child(_quote_body)
+	BODY_RENDERER.quote_card(body).add_child(_quote_body)
 	_quote_join = _button(scroll.get_parent(), "加入比对")
 	_quote_join.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_quote_join.hide()
@@ -569,47 +548,29 @@ func cancel_statement_selection(restore_focus: bool = false) -> bool:
 		focus_layout_changed.emit()
 	return had_selection
 
-func _add_review_row(field_id: String, label: Label, ruled: bool) -> void:
-	var ref := document_ref.merged({"field_id": field_id})
-	var row := PanelContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_stylebox_override("panel", STYLE.box(Color.TRANSPARENT, STYLE.EDGE, 0, 9, 6))
-	body.add_child(row)
-	var button := _button(row, "")
-	button.set_meta("review_ref", ref)
-	button.tooltip_text = label.text
-	button.pressed.connect(review_field_requested.emit.bind(ref))
-	button.focus_entered.connect(func() -> void: scroll.ensure_control_visible(row))
-	button.add_theme_stylebox_override("focus", STYLE.box(Color.TRANSPARENT, STYLE.PICKED, 2, 0, 0))
-	row.set_meta("review_button", button)
-	row.set_meta("ruled", ruled)
-	row.add_child(label)
-	_review_buttons.append(button)
-	_refresh_field_style(field_id)
-
-
 func set_evidence_fields(refs: Array[Dictionary]) -> void:
 	_selected_fields.clear()
-	for ref: Dictionary in refs:
+	for slot: int in refs.size():
+		var ref := refs[slot]
 		if ref.get("document_id") == document_ref.document_id and ref.get("version") == document_ref.version \
 				and ref.has("field_id"):
-			_selected_fields[ref.field_id] = true
+			_selected_fields[ref.field_id] = slot
+	_refresh_field_styles()
+
+
+func _refresh_field_styles() -> void:
 	for id: String in _field_labels:
 		_refresh_field_style(id)
 
 
 func _refresh_field_style(id: String) -> void:
 	var label: Label = _field_labels[id]
-	var row := label.get_parent()
-	var button := row.get_meta("review_button", null) as Button if row.has_meta("review_button") else null
-	var located := _located_field == label
-	var selected := _selected_fields.has(id)
-	label.add_theme_color_override("font_color", STYLE.LIGHT if selected and not located else STYLE.INK)
-	if button == null:
-		return
-	var fill := STYLE.HOVER if located else (STYLE.PICKED if selected else STYLE.PAPER)
-	var normal := STYLE.box(fill, STYLE.PICKED if located else STYLE.EDGE, 1 if located or row.get_meta("ruled") else 0, 0, 0)
-	var hover := STYLE.box(STYLE.INACTIVE if selected and not located else STYLE.HOVER, STYLE.PICKED, 1, 0, 0)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", hover)
+	var row := label.get_parent() as FIELD_CONTROL
+	if row != null:
+		row.set_feedback(_field_surface(), _selected_fields.get(id, -1), _located_field == label)
+
+
+func _field_surface() -> Color:
+	# 预览和正式文书都从实际纸面样式获取配色，不按文书 ID 选颜色。
+	var paper := scroll.get_theme_stylebox("panel") as StyleBoxFlat
+	return paper.bg_color if paper != null else STYLE.PAPER

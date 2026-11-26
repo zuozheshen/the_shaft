@@ -25,6 +25,9 @@ var _is_setup_complete: bool = false
 var _last_reported_busy: bool = false
 
 
+var report_warning: Callable = push_warning
+
+
 func setup(
 		flow_manager: DemoFlowManager,
 		main_interface: ConsoleInterface,
@@ -49,7 +52,7 @@ func setup(
 
 	# 流程管理器是唯一必需的业务来源；其余节点缺失时只关闭对应表现能力。
 	if not is_instance_valid(_flow_manager):
-		push_warning("监控表现协调器缺少 DemoFlowManager，将保持非阻塞状态。")
+		report_warning.call("监控表现协调器缺少 DemoFlowManager，将保持非阻塞状态。")
 		_refresh_presentation_busy()
 		return
 
@@ -102,7 +105,7 @@ func _connect_sources() -> void:
 				_on_presentation_effects_requested
 			)
 	else:
-		push_warning("监控表现协调器缺少 ConsoleInterface，门控业务仍可继续运行。")
+		report_warning.call("监控表现协调器缺少 ConsoleInterface，门控业务仍可继续运行。")
 
 	if is_instance_valid(_destination_interface):
 		if not _destination_interface.presentation_effects_requested.is_connected(
@@ -112,7 +115,7 @@ func _connect_sources() -> void:
 				_on_presentation_effects_requested
 			)
 	else:
-		push_warning("监控表现协调器缺少 DestinationControlInterface，门与乘客表现仍可工作。")
+		report_warning.call("监控表现协调器缺少 DestinationControlInterface，门与乘客表现仍可工作。")
 
 	if is_instance_valid(_stage_door):
 		_stage_door.tree_exiting.connect(_on_disembark_presentation_exiting)
@@ -137,7 +140,7 @@ func _connect_sources() -> void:
 				_on_stage_presentation_busy_changed
 			)
 	else:
-		push_warning("监控表现协调器缺少 MonitorStageController3D，将跳过三维表现。")
+		report_warning.call("监控表现协调器缺少 MonitorStageController3D，将跳过三维表现。")
 
 
 func _disconnect_sources() -> void:
@@ -204,10 +207,10 @@ func _build_floor_profile_index() -> void:
 	_profile_by_floor_id.clear()
 	for profile: FloorVisualProfile in floor_visual_profiles:
 		if profile == null or String(profile.floor_id).strip_edges().is_empty():
-			push_warning("监控表现协调器跳过了空 Profile 或空 floor_id。")
+			report_warning.call("监控表现协调器跳过了空 Profile 或空 floor_id。")
 			continue
 		if _profile_by_floor_id.has(profile.floor_id):
-			push_warning("监控表现协调器跳过了重复楼层 Profile：%s" % profile.floor_id)
+			report_warning.call("监控表现协调器跳过了重复楼层 Profile：%s" % profile.floor_id)
 			continue
 		_profile_by_floor_id[profile.floor_id] = profile
 
@@ -217,7 +220,7 @@ func _apply_floor_visual(floor_id: StringName) -> void:
 		return
 	var profile := _profile_by_floor_id.get(floor_id) as FloorVisualProfile
 	if profile == null:
-		push_warning("监控表现协调器找不到楼层 Profile：%s，使用 fallback。" % floor_id)
+		report_warning.call("监控表现协调器找不到楼层 Profile：%s，使用 fallback。" % floor_id)
 		# 仅复制表现数据填入真实编号，不污染共享 fallback，也不写业务楼层。
 		profile = fallback_floor_visual_profile.duplicate() as FloorVisualProfile \
 				if fallback_floor_visual_profile != null else FloorVisualProfile.new()
@@ -225,20 +228,20 @@ func _apply_floor_visual(floor_id: StringName) -> void:
 		profile.display_label = ""
 	if not _stage_controller.apply_floor_visual_profile(profile):
 		_stage_controller.set_floor_display_id(floor_id)
-		push_warning("监控表现协调器未能完整应用楼层 Profile：%s" % floor_id)
+		report_warning.call("监控表现协调器未能完整应用楼层 Profile：%s" % floor_id)
 
 
 func _build_profile_index() -> void:
 	_profile_by_passenger_id.clear()
 	for profile: PassengerVisualProfile in passenger_visual_profiles:
 		if profile == null:
-			push_warning("监控表现协调器跳过了空的 PassengerVisualProfile。")
+			report_warning.call("监控表现协调器跳过了空的 PassengerVisualProfile。")
 			continue
 		if profile.passenger_id == &"":
-			push_warning("监控表现协调器跳过了 passenger_id 为空的 Profile。")
+			report_warning.call("监控表现协调器跳过了 passenger_id 为空的 Profile。")
 			continue
 		if _profile_by_passenger_id.has(profile.passenger_id):
-			push_warning(
+			report_warning.call(
 				"监控表现协调器跳过了重复的乘客 Profile：%s"
 				% profile.passenger_id
 			)
@@ -260,10 +263,10 @@ func _apply_active_passenger_profile() -> void:
 	) as PassengerVisualProfile
 	if profile == null:
 		# 缺少映射时保留摄影棚当前占位 Profile，不能因此中断派单。
-		push_warning("监控表现协调器找不到乘客 Profile：%s" % passenger_id)
+		report_warning.call("监控表现协调器找不到乘客 Profile：%s" % passenger_id)
 		return
 	if not _stage_controller.apply_passenger_profile(profile):
-		push_warning("监控表现协调器未能应用乘客 Profile：%s" % passenger_id)
+		report_warning.call("监控表现协调器未能应用乘客 Profile：%s" % passenger_id)
 
 
 func _on_presentation_effects_requested(effects: Array[StringName]) -> void:
@@ -374,7 +377,7 @@ func _try_start_pending_passenger_movement() -> void:
 	if not is_instance_valid(door) or not door.is_open():
 		_stage_controller.snap_passenger_cabin()
 	elif not _stage_controller.request_passenger_boarding():
-		push_warning("监控表现协调器未能启动乘客登舱，改用稳定舱内位置。")
+		report_warning.call("监控表现协调器未能启动乘客登舱，改用稳定舱内位置。")
 		_stage_controller.snap_passenger_cabin()
 	_refresh_presentation_busy()
 
@@ -394,7 +397,7 @@ func _handle_movement_started() -> void:
 		return
 	_pending_boarding = false
 	if not _stage_controller.snap_passenger_hidden():
-		push_warning("监控表现协调器未能在离开接乘楼层时隐藏乘客。")
+		report_warning.call("监控表现协调器未能在离开接乘楼层时隐藏乘客。")
 	_refresh_presentation_busy()
 
 
@@ -489,7 +492,7 @@ func _sync_stable_presentation_from_business() -> void:
 			if not _stage_controller.snap_passenger_exited():
 				_stage_controller.snap_passenger_hidden()
 		_:
-			push_warning("监控表现协调器无法映射派单阶段：%s" % phase)
+			report_warning.call("监控表现协调器无法映射派单阶段：%s" % phase)
 			_stage_controller.snap_passenger_hidden()
 
 

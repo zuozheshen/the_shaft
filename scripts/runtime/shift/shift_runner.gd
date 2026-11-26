@@ -9,20 +9,24 @@ var _shift_is_finished: bool = false
 
 
 func start_shift(shift: ShiftDefinition) -> bool:
+	if shift == null or shift.dispatch_ids.is_empty():
+		return false
 	_active_shift = shift
 	_current_dispatch_index = -1
 	_completed_dispatch_results.clear()
 	_shift_is_finished = false
-	return _active_shift != null and not _active_shift.dispatch_ids.is_empty()
+	return true
 
 
 func get_next_dispatch_id() -> StringName:
 	if _active_shift == null or _shift_is_finished:
 		return &""
-	if _current_dispatch_index + 1 >= _active_shift.dispatch_ids.size():
-		return &""
-	_current_dispatch_index += 1
-	return _active_shift.dispatch_ids[_current_dispatch_index]
+	while _current_dispatch_index + 1 < _active_shift.dispatch_ids.size():
+		_current_dispatch_index += 1
+		var dispatch_id := _active_shift.dispatch_ids[_current_dispatch_index]
+		if dispatch_id != &"":
+			return dispatch_id
+	return &""
 
 
 func record_completed_result(result: DispatchResult) -> bool:

@@ -24,6 +24,9 @@ var _idle_time: float = 0.0
 var _is_visual_ready: bool = false
 
 
+var report_warning: Callable = push_warning
+
+
 func _ready() -> void:
 	# 所有表现节点都由场景显式配置，避免名称搜索掩盖场景接线错误。
 	_visual_root = _get_typed_node(
@@ -83,10 +86,10 @@ func _process(delta: float) -> void:
 
 func apply_profile(profile: PassengerVisualProfile) -> bool:
 	if profile == null:
-		push_warning("乘客视觉拒绝空的表现 Profile。")
+		report_warning.call("乘客视觉拒绝空的表现 Profile。")
 		return false
 	if not _is_visual_ready:
-		push_warning("乘客视觉节点尚未准备完成，无法应用 Profile。")
+		report_warning.call("乘客视觉节点尚未准备完成，无法应用 Profile。")
 		return false
 
 	reset_idle_pose()

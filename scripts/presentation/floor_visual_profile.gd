@@ -33,9 +33,12 @@ extends Resource
 var light_energy_multiplier: float = 1.0
 
 
+var report_warning: Callable = push_warning
+
+
 func get_safe_light_energy_multiplier() -> float:
 	# 资源也可能从文本或代码赋值，不能仅依赖 Inspector 的范围限制。
 	if not is_finite(light_energy_multiplier) or light_energy_multiplier < 0.0:
-		push_warning("楼层视觉 %s 的灯光倍率无效，使用 1.0。" % floor_id)
+		report_warning.call("楼层视觉 %s 的灯光倍率无效，使用 1.0。" % floor_id)
 		return 1.0
 	return light_energy_multiplier

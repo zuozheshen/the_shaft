@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/preview/w_reading_comparison.tscn" id="1_comparison"]
+
+[node name="WReadingComparisonBefore" instance=ExtResource("1_comparison")]
+show_before = true

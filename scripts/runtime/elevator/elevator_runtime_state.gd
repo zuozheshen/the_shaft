@@ -51,7 +51,9 @@ func request_movement(destination: String) -> bool:
 
 
 func clear_target_floor() -> void:
-	target_floor = ""
+	# 值班结束也要让在途行程自然到站，计时器仍需读取本次目标。
+	if not is_moving():
+		target_floor = ""
 
 
 func get_movement_state_text() -> String:

@@ -450,19 +450,37 @@ func _test_review_cards(t: Variant, tree: SceneTree) -> void:
 	var application_window: DocumentWindow = workspace.windows["review/application@1"]
 	workspace.raise_window("review/application@1")
 	var row := application_window._field_labels["destination"].get_parent() as Control
+	var field_button := row.get_meta("review_button") as Button
+	var badge := row.get_meta("slot_badge") as Label
 	application_window.scroll.ensure_control_visible(row)
 	await frames(tree)
+	t.assert_true("字段反馈 / 默认透明且无角标", field_button.get_theme_stylebox("normal") is StyleBoxEmpty
+		and not badge.visible)
+	field_button.grab_focus()
+	await frames(tree)
+	t.assert_true("字段反馈 / 键盘焦点保留可见描边", field_button.has_focus()
+		and field_button.get_theme_stylebox("focus").border_width_left >= 2)
+	motion(viewport, field_button.get_global_rect().get_center())
+	await frames(tree)
+	t.assert_true("字段反馈 / 整行保留悬停与手形光标，背景仍透明", field_button.is_hovered()
+		and field_button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND
+		and field_button.get_theme_stylebox("hover") is StyleBoxEmpty)
 	mouse(viewport, row.get_global_rect().get_center(), true)
 	mouse(viewport, row.get_global_rect().get_center(), false)
 	t.assert_equal("证据框 / 点击正文整行取得原字段引用", application, workspace._slots[0])
 	t.assert_true("证据框 / 入槽后才标记字段选中", application_window._selected_fields.has("destination"))
+	t.assert_true("字段反馈 / A 槽显示 A 角标", badge.visible and badge.text == "A")
 	workspace._add_review_field(clause)
+	var clause_window: DocumentWindow = workspace.windows["review/regulation@1"]
+	var clause_badge := clause_window._field_labels["applicable"].get_parent().get_meta("slot_badge") as Label
 	var clear_left := workspace._evidence_buttons[0].get_parent().get_child(1) as Button
 	mouse(viewport, clear_left.get_global_rect().get_center(), true)
 	mouse(viewport, clear_left.get_global_rect().get_center(), false)
 	t.assert_equal("证据框 / ×只清左槽，保留右槽", [{}, clause], workspace._slots)
 	t.assert_true("证据框 / 清空不触发定位且焦点留在×", clear_left.has_focus())
 	t.assert_false("证据框 / 清槽同步取消字段选中", application_window._selected_fields.has("destination"))
+	t.assert_true("字段反馈 / 清 A 隐藏其角标，B 保留 B 角标", not badge.visible
+		and clause_badge.visible and clause_badge.text == "B")
 	t.assert_false("证据框 / 仅右侧有效条款仍可索证", workspace._challenge.disabled)
 	workspace._challenge.grab_focus()
 	key(viewport, KEY_ENTER)

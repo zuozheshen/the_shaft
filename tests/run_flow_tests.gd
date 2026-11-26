@@ -33,6 +33,7 @@ const MODULES := [
 	["cabin_entry", "Presentation", preload("res://tests/ui/cabin_entry_tests.gd"), true, false],
 	["verification_terminal", "Presentation", preload("res://tests/ui/verification_terminal_tests.gd"), true, true],
 	["verification_workspace", "Presentation", preload("res://tests/ui/verification_workspace_tests.gd"), true, true],
+	["content_baseline", "Presentation", preload("res://tests/ui/content_baseline_tests.gd"), true, false],
 ]
 
 
@@ -43,6 +44,7 @@ const SPECIALTIES := {
 	"--verification-terminal-only": ["verification_terminal", "verification_workspace", "gamepad_support"],
 	"--left-lookup-only": ["left_console", "gamepad_support"],
 	"--documents-only": ["content_validator", "dispatch_document_state", "dispatch_lifecycle", "document_flow"],
+	"--content-baseline-only": ["content_baseline"],
 }
 
 var passed_count: int = 0
@@ -185,6 +187,22 @@ func assert_not_equal(test_name: String, unexpected: Variant, actual: Variant) -
 		unexpected != actual,
 		"不应为：%s；实际：%s" % [str(unexpected), str(actual)]
 	)
+
+
+## 只在这次操作期间接收指定实例的警告。多出或不匹配的消息仍交给原报告器。
+func check_warnings(source: Object, expected: Array, action: Callable) -> Variant:
+	var received: Array[String] = []
+	var original: Callable = source.get("report_warning")
+	source.set("report_warning", func(message: String) -> void:
+		var index := received.size()
+		received.append(message)
+		if index >= expected.size() or message != expected[index]:
+			original.call(message)
+	)
+	var result: Variant = await action.call()
+	source.set("report_warning", original)
+	assert_equal("预期警告 / %s" % expected[0], expected, received)
+	return result
 
 
 func _record_result(test_name: String, passed: bool, detail: String) -> void:

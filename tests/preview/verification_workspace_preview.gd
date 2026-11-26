@@ -2,10 +2,17 @@ extends Node
 ## 手动预览只装配真实 main_3d；F6 是测试驱动，不进入正式输入映射。
 const Content := preload("res://tests/fixtures/runtime/test_content.gd")
 const Documents := preload("res://tests/fixtures/runtime/test_workspace_documents.gd")
+const ContentBaseline := preload("res://tests/fixtures/runtime/test_content_baseline.gd")
 var main: Node
 var manager: DemoFlowManager
+var _baseline: ContentBaseline
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--content-baseline" in args:
+		_baseline = ContentBaseline.new()
+		_start_content_baseline.call_deferred("--case-b" in args)
+		return
 	Content.install(ContentRegistry)
 	ContentRegistry.get_dispatch("TEST_CASE_001").documents = Documents.definitions()
 	main = load("res://scenes/main/main_3d.tscn").instantiate()
@@ -32,11 +39,23 @@ func _ready() -> void:
 	workspace.arrange_windows()
 	print("WORKSPACE PREVIEW READY / F6 补交维修任务表 v2")
 
+func _start_content_baseline(case_b_only: bool) -> void:
+	main = _baseline.prepare_scene(case_b_only)
+	get_tree().root.add_child(main)
+	get_tree().current_scene = main
+	await _baseline.start(main, case_b_only)
+	print("CONTENT BASELINE PREVIEW READY / " + ("703 赵明远 → 181" if case_b_only else "402 林秀英 → 901 / 703 赵明远 → 181"))
+
 func _input(event: InputEvent) -> void:
+	if _baseline != null:
+		return
 	if event is InputEventKey and event.keycode == KEY_F6:
 		if event.pressed and not event.echo:
 			Documents.supplement(manager)
 		get_viewport().set_input_as_handled()
 
 func _exit_tree() -> void:
-	Content.restore(ContentRegistry)
+	if _baseline != null:
+		_baseline.restore()
+	else:
+		Content.restore(ContentRegistry)

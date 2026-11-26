@@ -15,6 +15,8 @@ const DESTINATION_CONTROL_SCENE: PackedScene = preload(
 
 func run(test_runner: Variant, tree: SceneTree) -> void:
 	await _test_initial_runtime_components(test_runner, tree)
+	await _test_dispatch_changes_during_travel(test_runner, tree)
+	await _test_padded_pickup_floor(test_runner, tree)
 	await _test_pickup_floor_leave_and_return(test_runner, tree)
 	await _test_dispatch_order_state_isolation_and_signals(test_runner, tree)
 	await _test_ui_manager_injection(test_runner, tree)
@@ -47,6 +49,46 @@ func _test_initial_runtime_components(
 		runtime_component_count,
 		manager.get_child_count()
 	)
+	await _destroy_manager(manager, tree)
+
+
+func _test_dispatch_changes_during_travel(t: Variant, tree: SceneTree) -> void:
+	var manager := await _create_manager(tree)
+	var session := manager.get_document_session_id()
+	t.assert_true("换单 / 开始前往接乘层", manager.request_travel_to_floor("612").succeeded)
+	t.assert_false("换单 / 行驶中拒绝指定派单", manager.start_dispatch(&"TEST_CASE_003"))
+	t.assert_false("换单 / 行驶中拒绝推进队列", manager.start_next_dispatch())
+	t.assert_false("换单 / 行驶中拒绝替换值班", manager.start_shift(DEMO_SHIFT))
+	t.assert_equal("换单 / 原派单会话保留", session, manager.get_document_session_id())
+	t.assert_equal("换单 / 保留在途目标", "612", manager.get_target_floor())
+	await tree.create_timer(0.1).timeout
+	t.assert_equal("换单 / 原行程自然到站", "612", manager.get_current_floor())
+	t.assert_equal("换单 / 到站仍触发原派单", DispatchPhase.ARRIVED_AT_PICKUP, manager.get_case_phase())
+	t.assert_true("换单 / 到站后可以推进", manager.start_next_dispatch())
+	t.assert_equal("换单 / 拒绝时没有跳单", &"TEST_CASE_002", manager.dispatch_lifecycle.get_dispatch_id())
+
+	t.assert_true("结束值班 / 再次发车", manager.request_travel_to_floor("001").succeeded)
+	manager.finish_shift()
+	await tree.create_timer(0.1).timeout
+	t.assert_equal("结束值班 / 在途电梯仍可到站", "001", manager.get_current_floor())
+	t.assert_false("结束值班 / 到站后退出运行状态", manager.is_elevator_moving())
+	await _destroy_manager(manager, tree)
+
+
+func _test_padded_pickup_floor(t: Variant, tree: SceneTree) -> void:
+	var dispatch := ContentRegistry.get_dispatch("TEST_CASE_001")
+	var original_pickup := dispatch.pickup_floor_id
+	dispatch.pickup_floor_id = &" 004 "
+	var manager := _new_manager()
+	manager.initial_floor = "004"
+	tree.root.add_child(manager)
+	t.assert_equal("接乘编号 / 开单时识别当前楼层", DispatchPhase.ARRIVED_AT_PICKUP, manager.get_case_phase())
+	t.assert_equal("接乘编号 / 推荐编号保留前导零", ["004"], manager.get_current_recommended_destinations())
+	t.assert_true("接乘编号 / 离开接乘层", await _move_to(manager, "900"))
+	t.assert_true("接乘编号 / 返回接乘层", await _move_to(manager, "004"))
+	manager.request_open_cabin_door()
+	t.assert_true("接乘编号 / 返回并开门后乘客登舱", manager.is_passenger_onboard())
+	dispatch.pickup_floor_id = original_pickup
 	await _destroy_manager(manager, tree)
 
 
@@ -129,6 +171,15 @@ func _test_dispatch_order_state_isolation_and_signals(
 		String(manager.get_active_dispatch().dispatch_id)
 	)
 	_assert_fresh_dispatch_state(test_runner, manager, "第二条")
+
+	var session := manager.get_document_session_id()
+	var missing := ShiftDefinition.new()
+	missing.dispatch_ids = [&"UNKNOWN_CASE"]
+	for invalid: ShiftDefinition in [null, ShiftDefinition.new(), missing]:
+		test_runner.assert_false("值班替换 / 拒绝无可用派单的值班", manager.start_shift(invalid))
+	test_runner.assert_equal("值班替换 / 原派单会话保留", session, manager.get_document_session_id())
+	test_runner.assert_equal("值班替换 / 已有结算保留", 1, manager.shift_runner.get_completed_count())
+	test_runner.assert_equal("值班替换 / 未通知值班结束", 0, shift_completed_count.value)
 
 	test_runner.assert_true(
 		"派单顺序 / 第二条派单通过正式流程完成",

@@ -79,6 +79,9 @@ var _is_passenger_stage_ready: bool = false
 var _is_door_stage_ready: bool = false
 
 
+var report_warning: Callable = push_warning
+
+
 func _ready() -> void:
 	# 楼层、乘客与门分别初始化；任一模块失败都不会阻断另外两项。
 	_initialize_floor_stage()
@@ -94,7 +97,7 @@ func _initialize_floor_stage() -> void:
 		_base_floor_light_energy = _floor_light.light_energy
 		_base_floor_light_color = _floor_light.light_color
 	else:
-		push_warning("监控摄影棚缺少有效门外灯：%s，将仅应用切片和标签。" % floor_light_path)
+		report_warning.call("监控摄影棚缺少有效门外灯：%s，将仅应用切片和标签。" % floor_light_path)
 	_floor_slice_mount = _get_typed_node(
 		floor_slice_mount_path,
 		"Node3D",
@@ -220,7 +223,7 @@ func _initialize_door_stage() -> void:
 
 func apply_floor_visual_profile(profile: FloorVisualProfile) -> bool:
 	if not _is_floor_stage_ready or not is_instance_valid(_current_floor_slice):
-		push_warning("监控摄影棚的楼层表现尚未准备完成。")
+		report_warning.call("监控摄影棚的楼层表现尚未准备完成。")
 		return false
 	# 独立的楼层更新入口，绝不借用会停止乘客 Tween 的稳定状态同步。
 	var succeeded := _current_floor_slice.apply_visual_profile(profile)
@@ -268,14 +271,14 @@ func get_door_visual() -> ElevatorDoorVisual3D:
 
 func request_door_open_presentation() -> bool:
 	if not _is_door_stage_ready or _door_visual == null:
-		push_warning("监控摄影棚的开门表现不可用。")
+		report_warning.call("监控摄影棚的开门表现不可用。")
 		return false
 	return _door_visual.request_open()
 
 
 func request_door_close_presentation() -> bool:
 	if not _is_door_stage_ready or _door_visual == null:
-		push_warning("监控摄影棚的关门表现不可用。")
+		report_warning.call("监控摄影棚的关门表现不可用。")
 		return false
 	return _door_visual.request_close()
 
@@ -290,7 +293,7 @@ func is_presentation_busy() -> bool:
 
 func sync_door_presentation(is_open: bool) -> bool:
 	if not _is_door_stage_ready or _door_visual == null:
-		push_warning("监控摄影棚无法同步不可用的双开门视觉。")
+		report_warning.call("监控摄影棚无法同步不可用的双开门视觉。")
 		return false
 	if is_open:
 		_door_visual.snap_open()
@@ -301,7 +304,7 @@ func sync_door_presentation(is_open: bool) -> bool:
 
 func set_floor_display_id(floor_id: StringName) -> bool:
 	if _floor_label == null:
-		push_warning("监控摄影棚缺少楼层编号节点，无法更新显示。")
+		report_warning.call("监控摄影棚缺少楼层编号节点，无法更新显示。")
 		return false
 	# 编号像墙面喷涂：共用动态节点只显示原编号，保留 001 等前导零。
 	var display_id := String(floor_id)
@@ -312,16 +315,16 @@ func set_floor_display_id(floor_id: StringName) -> bool:
 
 func replace_floor_slice(slice_scene: PackedScene) -> LayeredFloorSlice25D:
 	if slice_scene == null:
-		push_warning("监控摄影棚拒绝空的楼层切片场景。")
+		report_warning.call("监控摄影棚拒绝空的楼层切片场景。")
 		return null
 	if _floor_slice_mount == null:
-		push_warning("监控摄影棚缺少楼层挂载点，保留当前切片。")
+		report_warning.call("监控摄影棚缺少楼层挂载点，保留当前切片。")
 		return null
 
 	# 先验证新实例，再移除旧切片，失败时不会破坏当前画面。
 	var candidate := slice_scene.instantiate()
 	if not candidate is LayeredFloorSlice25D:
-		push_warning("楼层切片场景根节点必须是 LayeredFloorSlice25D，保留当前切片。")
+		report_warning.call("楼层切片场景根节点必须是 LayeredFloorSlice25D，保留当前切片。")
 		candidate.free()
 		return null
 
@@ -341,7 +344,7 @@ func replace_floor_slice(slice_scene: PackedScene) -> LayeredFloorSlice25D:
 
 func apply_passenger_profile(profile: PassengerVisualProfile) -> bool:
 	if not _is_passenger_stage_ready or _current_passenger_visual == null:
-		push_warning("监控摄影棚的乘客表现尚未准备完成。")
+		report_warning.call("监控摄影棚的乘客表现尚未准备完成。")
 		return false
 	return _current_passenger_visual.apply_profile(profile)
 
@@ -349,29 +352,29 @@ func apply_passenger_profile(profile: PassengerVisualProfile) -> bool:
 func request_passenger_boarding() -> bool:
 	if not _is_passenger_stage_ready \
 			or not is_instance_valid(_current_passenger_visual):
-		push_warning("监控摄影棚无法开始登舱：乘客表现尚未准备完成。")
+		report_warning.call("监控摄影棚无法开始登舱：乘客表现尚未准备完成。")
 		return false
 	if _passenger_movement_tween != null or _is_passenger_movement_busy:
-		push_warning("监控摄影棚无法开始登舱：已有乘客动作正在运行。")
+		report_warning.call("监控摄影棚无法开始登舱：已有乘客动作正在运行。")
 		return false
 	if _passenger_presentation_state \
 			!= PassengerPresentationState.OUTSIDE_WAITING:
-		push_warning("监控摄影棚只允许处于门外等待状态的乘客开始登舱。")
+		report_warning.call("监控摄影棚只允许处于门外等待状态的乘客开始登舱。")
 		return false
 	if not _is_door_stage_ready \
 			or _door_visual == null \
 			or not _door_visual.is_open():
-		push_warning("监控摄影棚无法开始登舱：舱门尚未完全开启。")
+		report_warning.call("监控摄影棚无法开始登舱：舱门尚未完全开启。")
 		return false
 	if not _current_passenger_visual.visible:
-		push_warning("监控摄影棚无法开始登舱：当前乘客视觉不可见。")
+		report_warning.call("监控摄影棚无法开始登舱：当前乘客视觉不可见。")
 		return false
 	if not _can_resolve_passenger_anchor(_threshold_anchor) \
 			or not _can_resolve_passenger_anchor(_cabin_position_anchor):
-		push_warning("监控摄影棚无法开始登舱：移动参考点不可用。")
+		report_warning.call("监控摄影棚无法开始登舱：移动参考点不可用。")
 		return false
 	if not is_inside_tree():
-		push_warning("监控摄影棚无法开始登舱：控制器尚未进入场景树。")
+		report_warning.call("监控摄影棚无法开始登舱：控制器尚未进入场景树。")
 		return false
 
 	var threshold_position := _get_passenger_mount_target_position(
@@ -382,7 +385,7 @@ func request_passenger_boarding() -> bool:
 	)
 	var movement_tween := create_tween()
 	if movement_tween == null:
-		push_warning("监控摄影棚无法创建登舱 Tween。")
+		report_warning.call("监控摄影棚无法创建登舱 Tween。")
 		return false
 
 	# 移动整个位于锚点下的乘客实例，纸片和阴影会一起平移。
@@ -411,26 +414,26 @@ func request_passenger_boarding() -> bool:
 func request_passenger_disembark(on_resolved: Callable = Callable()) -> bool:
 	if not _is_passenger_stage_ready \
 			or not is_instance_valid(_current_passenger_visual):
-		push_warning("监控摄影棚无法开始离舱：乘客表现尚未准备完成。")
+		report_warning.call("监控摄影棚无法开始离舱：乘客表现尚未准备完成。")
 		return false
 	if _passenger_movement_tween != null or _is_passenger_movement_busy:
-		push_warning("监控摄影棚无法开始离舱：已有乘客动作正在运行。")
+		report_warning.call("监控摄影棚无法开始离舱：已有乘客动作正在运行。")
 		return false
 	if _passenger_presentation_state != PassengerPresentationState.CABIN:
-		push_warning("监控摄影棚只允许舱内乘客开始离舱。")
+		report_warning.call("监控摄影棚只允许舱内乘客开始离舱。")
 		return false
 	if not _is_door_stage_ready \
 			or _door_visual == null \
 			or not _door_visual.is_open():
-		push_warning("监控摄影棚无法开始离舱：舱门尚未完全开启。")
+		report_warning.call("监控摄影棚无法开始离舱：舱门尚未完全开启。")
 		return false
 	if not _can_resolve_passenger_anchor(_threshold_anchor) \
 			or not _can_resolve_passenger_anchor(_outside_wait_anchor) \
 			or not _can_resolve_passenger_anchor(_outside_exit_anchor):
-		push_warning("监控摄影棚无法开始离舱：移动参考点不可用。")
+		report_warning.call("监控摄影棚无法开始离舱：移动参考点不可用。")
 		return false
 	if not is_inside_tree():
-		push_warning("监控摄影棚无法开始离舱：控制器尚未进入场景树。")
+		report_warning.call("监控摄影棚无法开始离舱：控制器尚未进入场景树。")
 		return false
 
 	var threshold_position := _get_passenger_mount_target_position(
@@ -444,7 +447,7 @@ func request_passenger_disembark(on_resolved: Callable = Callable()) -> bool:
 	)
 	var movement_tween := create_tween()
 	if movement_tween == null:
-		push_warning("监控摄影棚无法创建离舱 Tween。")
+		report_warning.call("监控摄影棚无法创建离舱 Tween。")
 		return false
 
 	_current_passenger_visual.set_idle_enabled(false)
@@ -525,7 +528,7 @@ func snap_passenger_exited() -> bool:
 func snap_passenger_hidden() -> bool:
 	cancel_passenger_movement()
 	if not is_instance_valid(_current_passenger_visual):
-		push_warning("监控摄影棚缺少乘客视觉，无法切换为隐藏状态。")
+		report_warning.call("监控摄影棚缺少乘客视觉，无法切换为隐藏状态。")
 		return false
 	_current_passenger_visual.set_passenger_visible(false)
 	_set_passenger_presentation_state(PassengerPresentationState.HIDDEN)
@@ -535,12 +538,12 @@ func snap_passenger_hidden() -> bool:
 
 func set_passenger_position(position_id: StringName) -> bool:
 	if not _is_passenger_stage_ready or _passenger_mount == null:
-		push_warning("监控摄影棚缺少可用的乘客挂载点。")
+		report_warning.call("监控摄影棚缺少可用的乘客挂载点。")
 		return false
 
 	var anchor := get_passenger_position_anchor(position_id)
 	if anchor == null:
-		push_warning("监控摄影棚拒绝无效乘客位置：%s" % position_id)
+		report_warning.call("监控摄影棚拒绝无效乘客位置：%s" % position_id)
 		return false
 
 	return _set_passenger_mount_position_from_anchor(anchor)
@@ -548,7 +551,7 @@ func set_passenger_position(position_id: StringName) -> bool:
 
 func set_passenger_visible(is_visible: bool) -> bool:
 	if not _is_passenger_stage_ready or _current_passenger_visual == null:
-		push_warning("监控摄影棚缺少可见的乘客视觉。")
+		report_warning.call("监控摄影棚缺少可见的乘客视觉。")
 		return false
 	_current_passenger_visual.set_passenger_visible(is_visible)
 	return true
@@ -558,16 +561,16 @@ func replace_passenger_visual(
 		passenger_scene: PackedScene
 ) -> PassengerVisual3D:
 	if passenger_scene == null:
-		push_warning("监控摄影棚拒绝空的乘客视觉场景。")
+		report_warning.call("监控摄影棚拒绝空的乘客视觉场景。")
 		return null
 	if _passenger_mount == null:
-		push_warning("监控摄影棚缺少乘客挂载点，保留当前乘客。")
+		report_warning.call("监控摄影棚缺少乘客挂载点，保留当前乘客。")
 		return null
 
 	# 与楼层替换一致，候选实例先通过类型验证，旧乘客才会被移除。
 	var candidate := passenger_scene.instantiate()
 	if not candidate is PassengerVisual3D:
-		push_warning("乘客视觉场景根节点必须是 PassengerVisual3D，保留当前乘客。")
+		report_warning.call("乘客视觉场景根节点必须是 PassengerVisual3D，保留当前乘客。")
 		candidate.free()
 		return null
 
@@ -597,7 +600,7 @@ func replace_passenger_visual(
 func _finish_passenger_boarding() -> void:
 	_passenger_movement_tween = null
 	if not _set_passenger_mount_position_from_anchor(_cabin_position_anchor):
-		push_warning("乘客登舱结束时无法精确对齐舱内站位。")
+		report_warning.call("乘客登舱结束时无法精确对齐舱内站位。")
 	if is_instance_valid(_current_passenger_visual):
 		_current_passenger_visual.set_passenger_visible(true)
 	_set_passenger_presentation_state(PassengerPresentationState.CABIN)
@@ -615,7 +618,7 @@ func _finish_passenger_disembark(tween_ref: WeakRef, on_resolved: Callable) -> v
 	if not is_instance_valid(_current_passenger_visual) \
 			or not is_instance_valid(_door_visual) or not _door_visual.is_open() \
 			or not _set_passenger_mount_position_from_anchor(_outside_exit_anchor):
-		push_warning("监控摄影棚无法确认乘客到达门外离场点。")
+		report_warning.call("监控摄影棚无法确认乘客到达门外离场点。")
 		_set_passenger_movement_busy(false)
 		if on_resolved.is_valid():
 			on_resolved.call(false)
@@ -638,7 +641,7 @@ func _snap_passenger_to_anchor(
 	cancel_passenger_movement()
 	if not is_instance_valid(_current_passenger_visual) \
 			or not _can_resolve_passenger_anchor(anchor):
-		push_warning("监控摄影棚无法恢复乘客稳定表现：乘客视觉或参考点不可用。")
+		report_warning.call("监控摄影棚无法恢复乘客稳定表现：乘客视觉或参考点不可用。")
 		return false
 
 	if not _set_passenger_mount_position_from_anchor(anchor):
@@ -651,7 +654,7 @@ func _snap_passenger_to_anchor(
 
 func _set_passenger_mount_position_from_anchor(anchor: Marker3D) -> bool:
 	if not _can_resolve_passenger_anchor(anchor):
-		push_warning("乘客挂载点或位置参考点不可用，无法对齐位置。")
+		report_warning.call("乘客挂载点或位置参考点不可用，无法对齐位置。")
 		return false
 	# 只换算目标位置并移动挂载点，保留用户配置的旋转与缩放。
 	_passenger_mount.position = _get_passenger_mount_target_position(anchor)

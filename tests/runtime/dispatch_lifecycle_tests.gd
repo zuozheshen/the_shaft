@@ -53,7 +53,9 @@ func run(test_runner: Variant) -> void:
 	)
 	test_runner.assert_false(
 		"DispatchLifecycle / 非法阶段转换",
-		lifecycle.try_set_phase(DispatchPhase.PASSENGER_ONBOARD)
+		await test_runner.check_warnings(lifecycle,
+			["DemoFlowManager: 不允许派单阶段转换：ARRIVED_AT_PICKUP -> PASSENGER_ONBOARD"],
+			lifecycle.try_set_phase.bind(DispatchPhase.PASSENGER_ONBOARD))
 	)
 	test_runner.assert_equal(
 		"DispatchLifecycle / 非法转换不修改阶段",

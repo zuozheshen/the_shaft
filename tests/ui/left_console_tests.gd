@@ -171,6 +171,22 @@ func run(t: Variant, tree: SceneTree) -> void:
 	t.assert_equal("左台 / 新结构没有触摸屏碰撞", null,
 			left.get_node_or_null("左台屏幕交互区"))
 
+	manager.add_system_log_message("待清除的派单日志")
+	manager.clear_active_dispatch()
+	t.assert_equal("左台 / 清单通知刷新为空日志", BuildingTerminalInterface.EMPTY_SYSTEM_LOG_CONTENT,
+			terminal.terminal_content_label.text)
+	# 真实日志行在切换栏目后重建，需等布局完成再读取滚动位置。
+	manager.add_system_log_message("\n".join(long_lines))
+	await _frames(tree, 4)
+	terminal.scroll_current_content(2)
+	var log_position := terminal.content_scroll_container.scroll_vertical
+	t.assert_true("左台 / 空舱长日志可以滚动", log_position > 0)
+	terminal.show_passenger_record()
+	await _frames(tree, 4)
+	terminal.show_system_log()
+	await _frames(tree, 4)
+	t.assert_equal("左台 / 空档案往返保留日志位置", log_position, terminal.content_scroll_container.scroll_vertical)
+
 	definition.documents = original_documents
 	main.queue_free()
 	await _frames(tree, 3)
