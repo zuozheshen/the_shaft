@@ -202,13 +202,13 @@ func request_excerpt_current_call() -> void:
 		return
 	match result.code:
 		&"UNCHANGED":
-			_show_system_hint("该陈述已在 W 收件箱。", false, true)
+			_show_system_hint("该陈述已在核验终端收件箱。", false, true)
 		&"EXCERPT_NOT_PRESENTED":
 			_show_system_hint("当前陈述尚未完整呈现。", false, true)
 		&"NO_EXCERPT":
 			_show_system_hint("暂无已呈现的乘客陈述。", false, true)
 		_:
-			_show_system_hint("已摘录至 W 收件箱。" if result.succeeded else "暂无法摘录当前陈述。", false, true)
+			_show_system_hint("已摘录至核验终端收件箱。" if result.succeeded else "暂无法摘录当前陈述。", false, true)
 
 
 func _show_system_hint(hint_text: String, is_rejection: bool = false, show_toast: bool = false) -> void:

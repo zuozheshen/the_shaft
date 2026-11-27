@@ -69,6 +69,38 @@ func render(document: Dictionary, add_field: Callable) -> void:
 	_field(Vector2(281, 459), 251, fields.order_number, add_field, 20, mono, order_number)
 
 
+func render_maintenance(document: Dictionary, add_field: Callable) -> void:
+	var fields: Dictionary = document.fields
+	var sans := Style.font(["Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei"])
+	var mono := Style.font(["Cascadia Mono", "Consolas", "DejaVu Sans Mono"])
+	_caption(Vector2(28, 19), 504, document.source.source_id, 19, sans)
+	_caption(Vector2(28, 45), 504, document.title, 27, sans, Style.INK)
+	_line(104, 2, HEADER_RULE)
+
+	_caption(Vector2(28, 118), 189, "目的楼层", 18, sans)
+	_caption(Vector2(254, 118), 278, "作业任务", 18, sans)
+	_field(Vector2(19, 135), 205, fields.destination, add_field, 78, mono)
+	var task := _field(Vector2(245, 153), 287, fields.maintenance_task, add_field, 24, sans)
+	task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line(236)
+
+	_caption(Vector2(28, 247), 230, "执行人员", 18, sans)
+	_caption(Vector2(290, 247), 242, "作业时段", 18, sans)
+	_field(Vector2(19, 265), 239, fields.person_number, add_field, 27, sans)
+	_field(Vector2(281, 265), 251, fields.task_time, add_field, 23, mono)
+	_field(Vector2(19, 301), 239, fields.department_job_number, add_field, 17, mono)
+	_line(336)
+
+	_caption(Vector2(28, 347), 230, "签发", 18, sans)
+	_caption(Vector2(290, 347), 242, "签发时间", 18, sans)
+	_field(Vector2(19, 374), 239, fields.issued_by, add_field, 24, sans)
+	_field(Vector2(281, 374), 251, fields.issued_at, add_field, 24, mono)
+	_line(429)
+
+	_caption(Vector2(28, 441), 230, "完整派工单号", 17, sans)
+	_field(Vector2(19, 459), 239, fields.order_number, add_field, 20, mono)
+
+
 func get_aspect_ratio() -> float:
 	return DESIGN_SIZE.aspect()
 
@@ -104,7 +136,7 @@ func _caption(at: Vector2, width: float, text: String, points: int, font: Font, 
 
 
 func _field(at: Vector2, width: float, field: Dictionary, add_field: Callable,
-		points: int, font: Font, short_value := "") -> void:
+		points: int, font: Font, short_value := "") -> Label:
 	var cell := VBoxContainer.new()
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cell.position = at
@@ -118,3 +150,4 @@ func _field(at: Vector2, width: float, field: Dictionary, add_field: Callable,
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", points)
+	return label

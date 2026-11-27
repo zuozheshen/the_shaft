@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"二区环控记录"
+kind = &"floor_archive"
+origin_ref = "res://data/dispatches/dsp-208-041/documents/floor_208.tres"
+source_version = "1"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"floor_id"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"floor_id"
+display_value = "208"
+comparable_value = ["208"]
+value_type = "floor_id"
+
+[sub_resource type="Resource" id="Field1"]
+script = ExtResource("field")
+field_id = &"display_name"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"display_name"
+display_value = "倒班技工宿舍"
+comparable_value = ["倒班技工宿舍"]
+
+[sub_resource type="Resource" id="Field2"]
+script = ExtResource("field")
+field_id = &"current_function"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"current_function"
+display_value = "技工住宿、工具交换"
+comparable_value = ["技工住宿、工具交换"]
+
+[sub_resource type="Resource" id="Field3"]
+script = ExtResource("field")
+field_id = &"current_area"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"current_area"
+display_value = "二区服务区"
+comparable_value = ["二区服务区"]
+
+[sub_resource type="Resource" id="Field4"]
+script = ExtResource("field")
+field_id = &"administrative_access_conditions"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"administrative_access_conditions"
+display_value = "常规开放"
+comparable_value = ["常规开放"]
+
+[sub_resource type="Resource" id="Field5"]
+script = ExtResource("field")
+field_id = &"current_status_note"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"current_status_note"
+display_value = "常规运行，倒班人员进出频繁。近两日新风压差偏低，已报环控记录。"
+comparable_value = ["常规运行，倒班人员进出频繁。近两日新风压差偏低，已报环控记录。"]
+
+[sub_resource type="Resource" id="Field6"]
+script = ExtResource("field")
+field_id = &"former_name"
+subject_type = &"floor"
+subject_id = &"208"
+comparison_key = &"former_name"
+display_value = "设备区待班楼"
+comparable_value = ["设备区待班楼"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"dsp-208-041/floor_208"
+owner_type = &"floor"
+owner_id = &"208"
+material_type = &"floor_archive"
+title = "倒班技工宿舍"
+original_text = "历史与开发背景\n原设备区待班楼。205、206技工与学徒宿舍，设二手工具和零件交换点。"
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([SubResource("Field0"), SubResource("Field1"), SubResource("Field2"), SubResource("Field3"), SubResource("Field4"), SubResource("Field5"), SubResource("Field6")])

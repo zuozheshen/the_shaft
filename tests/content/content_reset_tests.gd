@@ -18,20 +18,28 @@ func run(t: Variant, tree: SceneTree) -> void:
 	demo_floors.append_array(CROSS_ZONE)
 	t.assert_equal("空舱基线 / 3 个既有楼层和 V1.1 的 34 个登记楼层",
 		["318", "001", "002"] + demo_floors, ids)
-	t.assert_true("空舱基线 / 无正式乘客", ContentRegistry.get_all_passenger_definitions().is_empty())
-	t.assert_true("空舱基线 / 无正式派单", ContentRegistry.get_all_dispatch_definitions().is_empty())
-	t.assert_true("空舱基线 / 无正式值班", ContentRegistry.get_all_shift_definitions().is_empty())
+	t.assert_equal("正式内容 / 首位乘客", &"P-02-114809",
+		ContentRegistry.get_all_passenger_definitions()[0].passenger_id)
+	t.assert_equal("正式内容 / 首单", &"DSP-208-041",
+		ContentRegistry.get_all_dispatch_definitions()[0].dispatch_id)
+	t.assert_equal("正式内容 / 唯一值班", 1, ContentRegistry.get_all_shift_definitions().size())
 	var main := MAIN.instantiate()
 	var manager := main.get_node("游戏运行层/演示流程管理器") as DemoFlowManager
 	manager.movement_duration_seconds = 0.01
 	t.add_child(main)
+	t.assert_false("正式入口 / 休息菜单不提前派单", manager.has_active_dispatch())
+	var stage := main.find_child("监控测试摄影棚", true, false) as MonitorStageController3D
+	t.assert_true("正式入口 / 休息时未挂载人物 Profile", stage.get_current_passenger_visual().get_current_profile() == null)
 	await main.get_node("值守入口").start_duty()
+	var dispatch := manager.get_active_dispatch()
+	t.assert_equal("正式入口 / 开始值守接入 DSP-208-041", &"DSP-208-041",
+		dispatch.dispatch_id if dispatch != null else &"")
+	manager.finish_shift()
 	for n in range(8):
 		await tree.process_frame
 	var router := main.find_child("操作台界面层", true, false) as CabinInterfaceRouter3D
 	var destination := router.get_right_interface()
 	var console := router.get_main_interface()
-	var stage := main.find_child("监控测试摄影棚", true, false) as MonitorStageController3D
 	t.assert_equal("空舱基线 / 初始318", "318", manager.get_current_floor())
 	t.assert_equal("空舱基线 / 初始视觉318", &"318", stage.get_current_floor_visual_id())
 	t.assert_equal("空舱基线 / 空闲而非假结算", DispatchPhase.SHIFT_IDLE, manager.get_case_phase())
@@ -39,7 +47,6 @@ func run(t: Variant, tree: SceneTree) -> void:
 	t.assert_true("空舱基线 / 通讯浮窗已移出运行树", main.find_child("FloatingCommUI", true, false) == null)
 	t.assert_false("空舱基线 / 无乘客", manager.is_passenger_onboard())
 	t.assert_false("空舱基线 / 乘客视觉隐藏", stage.get_current_passenger_visual().visible)
-	t.assert_true("空舱基线 / 无人物Profile", stage.get_current_passenger_visual().get_current_profile() == null)
 	t.assert_true("空舱基线 / 楼层书节点已移除", main.find_child("楼层导引书", true, false) == null)
 	t.assert_equal("空舱基线 / 固定台五个屏面视口和独立对白视口", 6, main.find_children("*", "SubViewport", true, false).size())
 	var camera := console.get_current_camera_index()
@@ -51,6 +58,12 @@ func run(t: Variant, tree: SceneTree) -> void:
 	var right := main.find_child("右台展示绑定", true, false) as RightConsolePresentation3D
 	_check_demo_floor_queries(t, destination, right, demo_floors)
 
+	var floor_slice := stage.get_current_floor_slice()
+	var wall_number := stage.get_node(stage.floor_label_path) as Label3D
+	var original_textures := {}
+	for layer_id in floor_slice.get_supported_layer_ids():
+		var material := floor_slice.get_layer_node(layer_id).get_active_material(0) as BaseMaterial3D
+		original_textures[layer_id] = material.albedo_texture
 	for id: String in ["001", "002", "206", "318"]:
 		_input_floor(destination, id)
 		t.assert_equal("空舱基线 / 自动查询保留编号 " + id, id, destination.get_destination_presentation().query_floor)
@@ -61,11 +74,11 @@ func run(t: Variant, tree: SceneTree) -> void:
 			await manager.elevator_movement_completed
 		t.assert_equal("空舱基线 / 实际抵达 " + id, id, manager.get_current_floor())
 		t.assert_equal("空舱基线 / 到站视觉 " + id, StringName(id), stage.get_current_floor_visual_id())
-		if id == "206":
-			var coordinator := main.find_child("监控表现协调器", true, false) as MonitorPresentationCoordinator3D
-			t.assert_equal("空舱基线 / 206 使用默认外观",
-				coordinator.fallback_floor_visual_profile.ambient_tint,
-				stage.get_current_floor_visual_profile().ambient_tint)
+		t.assert_equal("空舱基线 / 墙面编号显示实际楼层 " + id, id, wall_number.text)
+		for layer_id in original_textures:
+			var material := floor_slice.get_layer_node(layer_id).get_active_material(0) as BaseMaterial3D
+			t.assert_equal("空舱基线 / 到站继续使用 318 纹理 %s / %s" % [id, layer_id],
+				original_textures[layer_id], material.albedo_texture)
 	t.assert_false("空舱基线 / 旧楼层不再登记", ContentRegistry.has_floor("900"))
 	t.assert_false("空舱基线 / 未登记楼层拒绝", manager.request_travel_to_floor("900").succeeded)
 	var label := right.get_node_or_null(right.information_label_path) as Label

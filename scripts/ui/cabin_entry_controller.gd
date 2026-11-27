@@ -58,6 +58,13 @@ func start_duty() -> void:
 	await cabin.sit_up(sit_up_duration)
 	menu.hide()
 	phase = Phase.WORK
+	var connector: RuntimeConnector3D = $"../运行层连接器"
+	var manager := connector.get_demo_flow_manager()
+	if manager != null and not manager.has_active_dispatch():
+		var shifts := ContentRegistry.get_all_shift_definitions()
+		if not shifts.is_empty():
+			# Catalog 的首班是正式值守入口。已有派单（含预览夹具）由其原入口管理。
+			manager.start_shift(shifts[0])
 	if _developer_queued:
 		_open_queued_developer()
 	terminal.set_entry_blocked(false)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"垂直交通运行管理部门"
+kind = &"system_reference"
+origin_ref = "res://data/documents/regulations/op-std-01-quick.tres"
+source_version = "1.2"
+
+[resource]
+script = ExtResource("doc")
+document_id = &"OP-STD-01-QUICK"
+owner_type = &"system"
+owner_id = &"垂直交通运行管理部门"
+material_type = &"system_reference_index"
+title = "规程速查页 V1.2"
+original_text = "- [3.1](OP-STD-01@1#3.1)：常规开放通行，不强制重复提交基础身份证明。\n- [3.2](OP-STD-01@1#3.2)：未查询、查无有效记录、记录冲突是不同状态。\n- [3.3](OP-STD-01@1#3.3)：职业资格与当次授权不同。\n- [3.4](OP-STD-01@1#3.4)：公务任务或受限楼层需要当次有效授权。\n- [4.1](OP-STD-01@1#4.1)：符合缺件条件时可正式索证。\n- [4.2](OP-STD-01@1#4.2)、[4.3](OP-STD-01@1#4.3)：有实质差异时可以核询，不能自动判定谎言。\n- [1.2](OP-STD-01@1#1.2)、[2.3](OP-STD-01@1#2.3)：物理联锁及到站改送条件。\n\n速查页本身只供查阅。正式单槽索证应引用完整规程中的有效条款。"
+source = SubResource("Source")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PassengerVisualProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/presentation/passenger_visual_profile.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/art/passengers/p-02-114809.png" id="body"]
+
+[resource]
+script = ExtResource("visual")
+passenger_id = &"P-02-114809"
+texture = ExtResource("body")
+visual_scale = Vector2(2.272727, 1.190476)
+sprite_offset = Vector3(0, -0.04, 0)

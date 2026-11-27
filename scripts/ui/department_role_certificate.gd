@@ -13,6 +13,8 @@ func _ready() -> void:
 func render(document: Dictionary, add_field: Callable) -> void:
 	_face.get_node("CardTitle").text = document.title
 	_face.get_node("Issuer").text = document.source.source_id
+	# 现有标志属于后勤部门。机电岗位证仅显示其签发部门及原生字段。
+	_face.get_node("DepartmentMark").visible = document.material_type != "maintenance_role_certificate"
 	var identity := _face.get_node("IdentityFields") as VBoxContainer
 	var surface: Color = _face.get_theme_stylebox("panel").bg_color
 	for field_id in ["person_number", "role", "qualification"]:

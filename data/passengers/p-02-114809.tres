@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PassengerDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/passenger_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+passenger_id = &"P-02-114809"
+system_name = "梁永革"
+display_name = "梁永革"
+archive_text = "梁永革｜P-02-114809｜ME-02-307\n机电维护处二级管网钳工 · 205 站\n住区：208 倒班技工宿舍"

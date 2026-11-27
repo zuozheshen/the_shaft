@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"垂直交通运行管理部门"
+kind = &"system_reference"
+origin_ref = "res://data/documents/regulations/w-op-quick.tres"
+source_version = "1.2"
+
+[resource]
+script = ExtResource("doc")
+document_id = &"W-OP-QUICK"
+owner_type = &"system"
+owner_id = &"垂直交通运行管理部门"
+material_type = &"system_reference"
+title = "核验终端操作说明 V1.2"
+original_text = "- 按 W 键呼出或收起核验终端。\n- 乘客提交的资料进入核验终端。\n- 左右操作台资料经相应调阅入口进入核验终端。\n- 主台可将已呈现的乘客陈述摘录进入核验终端。\n- 单槽索证：有效条款放 A，B 留空。\n- 双槽质疑：将两处已取得资料中的具体字段分别放 A 和 B。\n- 核验终端不自动识别谎言，不替操作员作出行政裁决。\n- 核验终端不与电梯的运行、门控联锁。"
+source = SubResource("Source")

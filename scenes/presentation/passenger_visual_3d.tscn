@@ -29,6 +29,7 @@ dialogue_focus_path = NodePath("对话焦点")
 transform = Transform3D(0.55, 0, 0, 0, 1.05, 0, 0, 0, 1, 0, 0.74, 0)
 layers = 2
 billboard = 2
+texture_filter = 0
 
 [node name="接触阴影" type="MeshInstance3D" parent="." unique_id=1462370943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)

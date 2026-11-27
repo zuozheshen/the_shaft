@@ -1,0 +1,207 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"垂直交通运行管理部门"
+kind = &"system_reference"
+origin_ref = "res://data/documents/regulations/op-std-01.tres"
+source_version = "1.2"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"clause_3_4"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_3_4"
+display_value = "3.4 当次工作与受限区域通行授权\n\n核实职业或岗位资格，不等同于确认其拥有当次通行权限。\n\n在以下情形中，按行政规范乘客应提交由相关业务部门签发的当次工作或通行授权（如派工单、任务指令、临时准入许可），以明确任务时间、地点与范围：\n\n① 乘客以执行具体公务或专项任务作为本次乘梯的申请理由。\n\n② 操作员实际选定的目标楼层，其楼层档案明确要求凭当次授权进入（如非开放楼层、维护管制或临时受限楼层）。\n\n本条属于行政核验标准，不构成强制运输门槛；材料缺失或不符时，操作员仍可按第一章与第五章行使现场裁量权。"
+comparable_value = ["current_work_authorization"]
+requirement_key = &"require_current_work_order"
+required_material_type = &"maintenance_work_order"
+applicability_key = &"current_work_authorization"
+
+[sub_resource type="Resource" id="clause_1_1"]
+script = ExtResource("field")
+field_id = &"clause_1_1"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_1_1"
+display_value = "1.1 岗位职责\n\n人工仲裁电梯用于承接自动化交通系统无法自行裁定的垂直运输请求，包括但不限于信息缺损、目的地不明、跨部门作业、记录冲突或其他需人工确认的情形。值守操作员负责接收派单、按需核验材料、操控设备执行运输并完成结单收口。"
+comparable_value = ["1.1"]
+
+[sub_resource type="Resource" id="clause_1_2"]
+script = ExtResource("field")
+field_id = &"clause_1_2"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_1_2"
+display_value = "1.2 物理安全联锁（强制运行条件）\n\n电梯运行受机械与电气联锁保护。以下任一条件未满足时，设备将自动锁定运行指令，操作员不得且无法绕过：① 轿厢门未完全关闭；② 电梯处于行驶状态，或乘客上下舱动作尚未结束；③ 目标楼层无有效地址编码，或处于物理不可停靠状态；④ 其他设备安全联锁未就绪。"
+comparable_value = ["1.2"]
+
+[sub_resource type="Resource" id="clause_1_3"]
+script = ExtResource("field")
+field_id = &"clause_1_3"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_1_3"
+display_value = "1.3 行政规范、职业要求与物理运行的区分\n\n本规程规定的材料核验与监控观察属于行政规范与职业要求，不构成设备运行的物理联锁条件。只要满足第 1.2 条的物理安全条件，操作员即可操作设备前往有效楼层。未完成全部核验步骤即执行运输的，设备不会自动中止运行。"
+comparable_value = ["1.3"]
+
+[sub_resource type="Resource" id="clause_2_1"]
+script = ExtResource("field")
+field_id = &"clause_2_1"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_2_1"
+display_value = "2.1 接单与接乘\n\n操作员收到派单后，应先将电梯驶往指定接乘楼层。抵达后，操作员在职业规范上应通过监控设备观察门外环境，确认无明显安全障碍后再手动开启舱门接待乘客。监控观察属于职业要求，未执行观察不会触发门控锁定。"
+comparable_value = ["2.1"]
+
+[sub_resource type="Resource" id="clause_2_2"]
+script = ExtResource("field")
+field_id = &"clause_2_2"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_2_2"
+display_value = "2.2 信息查阅与核验\n\n乘客进舱并提交随行材料后，操作员可根据派单类别与现场情况，酌情执行以下核查步骤：查阅乘客提交的各类凭证；通过通讯设备与乘客沟通，必要时记录关键口头陈述；查阅人员基础档案、当班排班及系统日志；查阅目标楼层的物理停靠状态、现行访问要求与现场公告。"
+comparable_value = ["2.2"]
+
+[sub_resource type="Resource" id="clause_2_3"]
+script = ExtResource("field")
+field_id = &"clause_2_3"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_2_3"
+display_value = "2.3 行驶与到站变更\n\n确认目标楼层后，操作员应输入有效楼层编码并启动运输。电梯抵达目标楼层不等于派单结束。开门放行前，操作员在职业规范上应先通过监控观察门外状况。到站后，仅在同时满足以下三项条件时，操作员方可重新选择其他有效楼层并执行改送：① 轿厢门保持完全关闭状态；② 乘客尚未开始离舱动作；③ 设备满足第 1.2 条规定的全部物理运行条件。"
+comparable_value = ["2.3"]
+
+[sub_resource type="Resource" id="clause_2_4"]
+script = ExtResource("field")
+field_id = &"clause_2_4"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_2_4"
+display_value = "2.4 离舱确认与结单\n\n操作员开启舱门、确认乘客完全离开轿厢并关闭舱门后，该次派单正式结算。系统以乘客实际完成离舱动作的楼层作为最终送达记录。"
+comparable_value = ["2.4"]
+
+[sub_resource type="Resource" id="clause_3_1"]
+script = ExtResource("field")
+field_id = &"clause_3_1"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_3_1"
+display_value = "3.1 常规开放通行\n\n乘客申请前往常规开放楼层，且不涉及公务作业、受限区域准入或明显异常的，不强制要求重复提交基础身份证明，亦无需强制追问出行理由或调阅排班。"
+comparable_value = ["3.1"]
+
+[sub_resource type="Resource" id="clause_3_2"]
+script = ExtResource("field")
+field_id = &"clause_3_2"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_3_2"
+display_value = "3.2 基础身份核实与提交义务\n\n常规情况下优先依据系统人员记录核实身份。核查时须明确区分三种状态：尚未查询人员记录、已查询但无有效记录、记录存在但相互冲突。不得仅因操作员尚未查阅系统记录，即认定乘客缺少有效身份证明。\n\n仅在以下情形中，乘客负有提交有效基础身份证明的义务：① 已查询系统但无有效身份记录；② 系统记录、派单信息与乘客特征或自述存在明显冲突；③ 实际选定目标楼层的档案明确要求查验身份证明。"
+comparable_value = ["3.2"]
+
+[sub_resource type="Resource" id="clause_3_3"]
+script = ExtResource("field")
+field_id = &"clause_3_3"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_3_3"
+display_value = "3.3 职业与岗位资格核实\n\n乘客以特定职业身份申请通行或声称执行部门业务时，建议先查阅系统在职记录予以确认。同样不得因尚未查询即认定其缺证。\n\n仅在已查询但无有效在职记录、记录过期或存在冲突，或目标楼层明确要求查验部门证件时，乘客才负有提交有效职业或岗位证明的义务。"
+comparable_value = ["3.3"]
+
+[sub_resource type="Resource" id="clause_3_5"]
+script = ExtResource("field")
+field_id = &"clause_3_5"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_3_5"
+display_value = "3.5 特殊情形接口\n\n涉及医疗转运、特殊物品携带、紧急抢修豁免及特定专业部门作业管理等情形，按相关业务部门补充规程执行。"
+comparable_value = ["3.5"]
+
+[sub_resource type="Resource" id="clause_4_1"]
+script = ExtResource("field")
+field_id = &"clause_4_1"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_4_1"
+display_value = "4.1 缺件补交义务\n\n当乘客未提交第三章（3.2、3.3、3.4）规定其负有提交义务的材料时，操作员可依据完整规程中的对应有效条款向乘客发出正式补交通知，要求补交或说明原因。"
+comparable_value = ["4.1"]
+
+[sub_resource type="Resource" id="clause_4_2"]
+script = ExtResource("field")
+field_id = &"clause_4_2"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_4_2"
+display_value = "4.2 信息差异核询\n\n当已取得的资料（乘客凭证、系统记录、楼层档案、口头陈述）之间存在与本次运输有关的实质性差异、冲突或疑点时，操作员可以指出具体差异事项，向乘客发起正式核询，要求予以澄清。"
+comparable_value = ["4.2"]
+
+[sub_resource type="Resource" id="clause_4_3"]
+script = ExtResource("field")
+field_id = &"clause_4_3"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_4_3"
+display_value = "4.3 差异判定原则\n\n资料存在差异不必然等同于伪造或撒谎。操作员应综合考量部门表述差异、临时变动与同步延迟、文书瑕疵与历史遗留、以及隐瞒或不当使用四种可能，避免仅凭单一字段不符断定事实全貌。"
+comparable_value = ["4.3"]
+
+[sub_resource type="Resource" id="clause_5_1"]
+script = ExtResource("field")
+field_id = &"clause_5_1"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_5_1"
+display_value = "5.1 现场裁量权\n\n操作员可在未完成全部核验时直接执行运输；可在材料存在轻微瑕疵或合理差异时酌情放行；亦可在存在风险或环境异常时保持关门，拒绝放行至原申请楼层并在满足第 2.3 条时改送其他有效楼层。"
+comparable_value = ["5.1"]
+
+[sub_resource type="Resource" id="clause_5_2"]
+script = ExtResource("field")
+field_id = &"clause_5_2"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_5_2"
+display_value = "5.2 客观运行记录（现行机制）\n\n系统自动记录每份派单的客观运行数据（接乘楼层、实际行驶轨迹、最终离舱楼层、实际送达与初始声明是否一致）。系统仅记录客观行为，不自动判定主观动机、合规性或行政责任，亦不触发即时行政处罚。"
+comparable_value = ["5.2"]
+
+[sub_resource type="Resource" id="clause_5_3"]
+script = ExtResource("field")
+field_id = &"clause_5_3"
+subject_type = &"system"
+subject_id = &"垂直交通运行管理部门"
+comparison_key = &"clause_5_3"
+display_value = "5.3 后续管理制度接口\n\n关于客观运行记录的长期留存、归档、复核及潜在行政处理机制，待后续管理制度补充。"
+comparable_value = ["5.3"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"OP-STD-01"
+owner_type = &"system"
+owner_id = &"垂直交通运行管理部门"
+material_type = &"system_reference"
+title = "操作员值守与核验规程 V1.2"
+original_text = "文件编号：OP-STD-01\n\n签发机构：垂直交通运行管理部门\n\n\n第一章 总则与运行边界\n\n1.1 岗位职责\n\n人工仲裁电梯用于承接自动化交通系统无法自行裁定的垂直运输请求，包括但不限于信息缺损、目的地不明、跨部门作业、记录冲突或其他需人工确认的情形。值守操作员负责接收派单、按需核验材料、操控设备执行运输并完成结单收口。\n\n1.2 物理安全联锁（强制运行条件）\n\n电梯运行受机械与电气联锁保护。以下任一条件未满足时，设备将自动锁定运行指令，操作员不得且无法绕过：① 轿厢门未完全关闭；② 电梯处于行驶状态，或乘客上下舱动作尚未结束；③ 目标楼层无有效地址编码，或处于物理不可停靠状态；④ 其他设备安全联锁未就绪。\n\n1.3 行政规范、职业要求与物理运行的区分\n\n本规程规定的材料核验与监控观察属于行政规范与职业要求，不构成设备运行的物理联锁条件。只要满足第 1.2 条的物理安全条件，操作员即可操作设备前往有效楼层。未完成全部核验步骤即执行运输的，设备不会自动中止运行。\n\n第二章 标准接运与结单流程\n\n2.1 接单与接乘\n\n操作员收到派单后，应先将电梯驶往指定接乘楼层。抵达后，操作员在职业规范上应通过监控设备观察门外环境，确认无明显安全障碍后再手动开启舱门接待乘客。监控观察属于职业要求，未执行观察不会触发门控锁定。\n\n2.2 信息查阅与核验\n\n乘客进舱并提交随行材料后，操作员可根据派单类别与现场情况，酌情执行以下核查步骤：查阅乘客提交的各类凭证；通过通讯设备与乘客沟通，必要时记录关键口头陈述；查阅人员基础档案、当班排班及系统日志；查阅目标楼层的物理停靠状态、现行访问要求与现场公告。\n\n2.3 行驶与到站变更\n\n确认目标楼层后，操作员应输入有效楼层编码并启动运输。电梯抵达目标楼层不等于派单结束。开门放行前，操作员在职业规范上应先通过监控观察门外状况。到站后，仅在同时满足以下三项条件时，操作员方可重新选择其他有效楼层并执行改送：① 轿厢门保持完全关闭状态；② 乘客尚未开始离舱动作；③ 设备满足第 1.2 条规定的全部物理运行条件。\n\n2.4 离舱确认与结单\n\n操作员开启舱门、确认乘客完全离开轿厢并关闭舱门后，该次派单正式结算。系统以乘客实际完成离舱动作的楼层作为最终送达记录。\n\n第三章 通行分类与材料核验基准\n\n各业务部门对本部门凭证保有独立管理权，格式、编号与签发习惯允许存在差异，操作员应依据实质内容判断。\n\n3.1 常规开放通行\n\n乘客申请前往常规开放楼层，且不涉及公务作业、受限区域准入或明显异常的，不强制要求重复提交基础身份证明，亦无需强制追问出行理由或调阅排班。\n\n3.2 基础身份核实与提交义务\n\n常规情况下优先依据系统人员记录核实身份。核查时须明确区分三种状态：尚未查询人员记录、已查询但无有效记录、记录存在但相互冲突。不得仅因操作员尚未查阅系统记录，即认定乘客缺少有效身份证明。\n\n仅在以下情形中，乘客负有提交有效基础身份证明的义务：① 已查询系统但无有效身份记录；② 系统记录、派单信息与乘客特征或自述存在明显冲突；③ 实际选定目标楼层的档案明确要求查验身份证明。\n\n3.3 职业与岗位资格核实\n\n乘客以特定职业身份申请通行或声称执行部门业务时，建议先查阅系统在职记录予以确认。同样不得因尚未查询即认定其缺证。\n\n仅在已查询但无有效在职记录、记录过期或存在冲突，或目标楼层明确要求查验部门证件时，乘客才负有提交有效职业或岗位证明的义务。\n\n3.4 当次工作与受限区域通行授权\n\n核实职业或岗位资格，不等同于确认其拥有当次通行权限。\n\n在以下情形中，按行政规范乘客应提交由相关业务部门签发的当次工作或通行授权（如派工单、任务指令、临时准入许可），以明确任务时间、地点与范围：\n\n① 乘客以执行具体公务或专项任务作为本次乘梯的申请理由。\n\n② 操作员实际选定的目标楼层，其楼层档案明确要求凭当次授权进入（如非开放楼层、维护管制或临时受限楼层）。\n\n本条属于行政核验标准，不构成强制运输门槛；材料缺失或不符时，操作员仍可按第一章与第五章行使现场裁量权。\n\n3.5 特殊情形接口\n\n涉及医疗转运、特殊物品携带、紧急抢修豁免及特定专业部门作业管理等情形，按相关业务部门补充规程执行。\n\n第四章 缺件处理、信息差异核询与判定原则\n\n4.1 缺件补交义务\n\n当乘客未提交第三章（3.2、3.3、3.4）规定其负有提交义务的材料时，操作员可依据完整规程中的对应有效条款向乘客发出正式补交通知，要求补交或说明原因。\n\n4.2 信息差异核询\n\n当已取得的资料（乘客凭证、系统记录、楼层档案、口头陈述）之间存在与本次运输有关的实质性差异、冲突或疑点时，操作员可以指出具体差异事项，向乘客发起正式核询，要求予以澄清。\n\n4.3 差异判定原则\n\n资料存在差异不必然等同于伪造或撒谎。操作员应综合考量部门表述差异、临时变动与同步延迟、文书瑕疵与历史遗留、以及隐瞒或不当使用四种可能，避免仅凭单一字段不符断定事实全貌。\n\n第五章 现场裁量与运行记录\n\n5.1 现场裁量权\n\n操作员可在未完成全部核验时直接执行运输；可在材料存在轻微瑕疵或合理差异时酌情放行；亦可在存在风险或环境异常时保持关门，拒绝放行至原申请楼层并在满足第 2.3 条时改送其他有效楼层。\n\n5.2 客观运行记录（现行机制）\n\n系统自动记录每份派单的客观运行数据（接乘楼层、实际行驶轨迹、最终离舱楼层、实际送达与初始声明是否一致）。系统仅记录客观行为，不自动判定主观动机、合规性或行政责任，亦不触发即时行政处罚。\n\n5.3 后续管理制度接口\n\n关于客观运行记录的长期留存、归档、复核及潜在行政处理机制，待后续管理制度补充。"
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([
+SubResource("clause_1_1"),
+SubResource("clause_1_2"),
+SubResource("clause_1_3"),
+SubResource("clause_2_1"),
+SubResource("clause_2_2"),
+SubResource("clause_2_3"),
+SubResource("clause_2_4"),
+SubResource("clause_3_1"),
+SubResource("clause_3_2"),
+SubResource("clause_3_3"),
+SubResource("Field0"),
+SubResource("clause_3_5"),
+SubResource("clause_4_1"),
+SubResource("clause_4_2"),
+SubResource("clause_4_3"),
+SubResource("clause_5_1"),
+SubResource("clause_5_2"),
+SubResource("clause_5_3")
+])

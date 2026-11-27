@@ -33,7 +33,8 @@
 [ext_resource type="AudioStream" uid="uid://w07m7qllbeok" path="res://assets/audio/sfx/cabin/right_numbers_3.wav" id="right_numbers_3"]
 [ext_resource type="AudioStream" uid="uid://b34w0ovjasotn" path="res://assets/audio/sfx/cabin/right_verify.wav" id="right_verify"]
 [ext_resource type="Resource" path="res://data/presentation/floor_visuals/floor_318_visual.tres" id="50_floor_318"]
-[ext_resource type="Resource" path="res://data/presentation/floor_visuals/floor_fallback_visual.tres" id="50_floor_fallback"]
+[ext_resource type="Script" path="res://scripts/presentation/passenger_visual_profile.gd" id="liang_profile_type"]
+[ext_resource type="Resource" path="res://data/presentation/passenger_visuals/p-02-114809.tres" id="liang_profile"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/main_console_shell_visual.tscn" id="62_main_shell"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/indicator_lamp_visual.tscn" id="63_lamp"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/button_large_visual.tscn" id="63_large"]
@@ -66,8 +67,6 @@
 [ext_resource type="PackedScene" path="res://scenes/visuals/right_route_terminal_shell_visual.tscn" id="71_shell"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/right_route_verify_cap_visual.tscn" id="71_verify"]
 [ext_resource type="Environment" path="res://assets/art/lighting/atmosphere_cabin_experiment.tres" id="72_atmosphere_env"]
-[ext_resource type="Resource" path="res://data/presentation/floor_visuals/floor_001_visual.tres" id="reset_001"]
-[ext_resource type="Resource" path="res://data/presentation/floor_visuals/floor_002_visual.tres" id="reset_002"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/verification_terminal_3d.tscn" id="verification_terminal"]
 
@@ -374,9 +373,9 @@ script = ExtResource("1_wegik")
 
 [node name="监控表现协调器" type="Node" parent="." unique_id=333989727]
 script = ExtResource("23_coordinator")
-passenger_visual_profiles = []
-floor_visual_profiles = Array[ExtResource("50_floor_type")]([ExtResource("50_floor_318"), ExtResource("reset_001"), ExtResource("reset_002")])
-fallback_floor_visual_profile = ExtResource("50_floor_fallback")
+passenger_visual_profiles = Array[ExtResource("liang_profile_type")]([ExtResource("liang_profile")])
+floor_visual_profiles = Array[ExtResource("50_floor_type")]([ExtResource("50_floor_318")])
+fallback_floor_visual_profile = ExtResource("50_floor_318")
 
 [node name="灰盒环境" type="Node3D" parent="." unique_id=408541640]
 

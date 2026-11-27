@@ -5,7 +5,7 @@ const TestContent := preload("res://tests/fixtures/runtime/test_content.gd")
 
 const STAGE := preload("res://scenes/presentation/monitor_test_stage_3d.tscn")
 const CABIN := preload("res://scenes/elevator/elevator_cabin_3d.tscn")
-const DEDICATED_FLOORS: Array[StringName] = [&"318", &"001", &"002"]
+const TEST_FLOORS_WITH_PROFILES: Array[StringName] = [&"318", &"001", &"002"]
 var SHIFT = TestContent.shift()
 
 
@@ -23,6 +23,7 @@ func configured_coordinator() -> MonitorPresentationCoordinator3D:
 	var cabin := CABIN.instantiate()
 	var coordinator := cabin.get_node("监控表现协调器") as MonitorPresentationCoordinator3D
 	coordinator.floor_visual_profiles = TestContent.floor_profiles()
+	coordinator.fallback_floor_visual_profile = preload("res://data/presentation/floor_visuals/floor_fallback_visual.tres")
 	coordinator.passenger_visual_profiles = [TestContent.profile(1), TestContent.profile(2), TestContent.profile(3)]
 	cabin.remove_child(coordinator)
 	cabin.free()
@@ -41,10 +42,11 @@ func _test_scene_configuration(r: Variant) -> void:
 				r.assert_equal("318 / 正式独立 Profile 路径",
 						"res://data/presentation/floor_visuals/floor_318_visual.tres",
 						profile.resource_path)
-	r.assert_equal("楼层配置 / 专属 Profile 数量", DEDICATED_FLOORS.size(), ids.size())
-	for floor_id: StringName in DEDICATED_FLOORS:
-		r.assert_true("楼层配置 / 覆盖 " + String(floor_id), floor_id in ids)
-	r.assert_true("楼层配置 / 已配置 fallback", coordinator.fallback_floor_visual_profile != null)
+	r.assert_equal("楼层配置 / 正式独立映射只使用 318", [&"318"], ids)
+	var shared := coordinator.fallback_floor_visual_profile
+	r.assert_equal("楼层配置 / 其他楼层共用 318 图像",
+		"res://data/presentation/floor_visuals/floor_318_visual.tres",
+		shared.resource_path if shared != null else "")
 	var stage := cabin.find_child("监控测试摄影棚", true, false) as MonitorStageController3D
 	var floor_light := stage.get_node(stage.floor_light_path) as Light3D
 	r.assert_equal("灯光隔离 / 门外灯只照 Layer 3", 4, floor_light.light_cull_mask)
@@ -211,7 +213,7 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 	r.assert_equal("到站时序 / 实际抵达才切换", &"612", stage.get_current_floor_visual_id())
 
 	# 真实移动验证专属 Profile 映射。新增楼层的 fallback 由正式空舱测试覆盖。
-	for floor_id: StringName in DEDICATED_FLOORS:
+	for floor_id: StringName in TEST_FLOORS_WITH_PROFILES:
 		var travel := manager.request_travel_to_floor(String(floor_id))
 		coordinator._on_presentation_effects_requested(travel.get_effects())
 		if manager.is_elevator_moving():

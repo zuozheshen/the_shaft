@@ -298,6 +298,7 @@ func open_document(ref: Dictionary) -> void:
 	window.raised.connect(raise_window.bind(key, false))
 	window.newer_requested.connect(_open_latest.bind(String(ref.document_id)))
 	window.history_requested.connect(open_document)
+	window.reference_link_requested.connect(_open_reference_link)
 	window.focus_layout_changed.connect(_queue_focus)
 	window.geometry_changed.connect(func() -> void: _arranged = false)
 	window.review_enabled = _can_review()
@@ -325,6 +326,20 @@ func open_document(ref: Dictionary) -> void:
 	_render_catalog()
 	refresh_review()
 	_queue_focus()
+
+func _open_reference_link(target: String) -> void:
+	var anchor := target.rsplit("#", true, 1)
+	if anchor.size() != 2 or anchor[1].is_empty():
+		return
+	var location := anchor[0].rsplit("@", true, 1)
+	if location.size() != 2 or location[0].is_empty() or not location[1].is_valid_int():
+		return
+	var ref := {"document_id": location[0], "version": int(location[1])}
+	open_reference(ref)
+	var window := windows.get(_key(ref)) as DocumentWindow
+	if window != null:
+		window.locate_reference_section(anchor[1])
+
 
 func _open_latest(id: String) -> void:
 	if _latest.has(id):

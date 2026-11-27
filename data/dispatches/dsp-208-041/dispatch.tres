@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="DispatchDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/dispatch_definition.gd" id="dispatch"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_review_rule.gd" id="review"]
+[ext_resource type="Script" path="res://scripts/data/definitions/dispatch_floor_relation.gd" id="relation"]
+[ext_resource type="Resource" path="res://data/dispatches/dsp-208-041/documents/role_certificate.tres" id="doc0"]
+[ext_resource type="Resource" path="res://data/dispatches/dsp-208-041/documents/work_order_114.tres" id="doc1"]
+[ext_resource type="Resource" path="res://data/dispatches/dsp-208-041/documents/personnel.tres" id="doc2"]
+[ext_resource type="Resource" path="res://data/dispatches/dsp-208-041/documents/duty.tres" id="doc3"]
+[ext_resource type="Resource" path="res://data/dispatches/dsp-208-041/documents/floor_208.tres" id="doc4"]
+[ext_resource type="Resource" path="res://data/documents/regulations/op-std-01.tres" id="doc5"]
+[ext_resource type="Resource" path="res://data/documents/regulations/op-std-01-quick.tres" id="doc6"]
+[ext_resource type="Resource" path="res://data/documents/regulations/w-op-quick.tres" id="doc7"]
+[ext_resource type="Resource" path="res://data/documents/regulations/me-op-04.tres" id="doc8"]
+
+[sub_resource type="Resource" id="Floor205"]
+script = ExtResource("relation")
+floor_id = &"205"
+stability_preview = &"registered"
+
+[sub_resource type="Resource" id="Floor206"]
+script = ExtResource("relation")
+floor_id = &"206"
+stability_preview = &"registered"
+
+[sub_resource type="Resource" id="Floor208"]
+script = ExtResource("relation")
+floor_id = &"208"
+stability_preview = &"registered"
+
+[sub_resource type="Resource" id="Floor228"]
+script = ExtResource("relation")
+floor_id = &"228"
+stability_preview = &"registered"
+
+[sub_resource type="Resource" id="Q1"]
+script = ExtResource("review")
+question_id = &"Q1"
+response_title = "q1"
+requirement_key = &"require_current_work_order"
+applicability_key = &"current_work_authorization"
+supplement_action = "original_order_114"
+supplement_refs = Array[Dictionary]([{"document_id":"dsp-208-041/work_order_114","version":1}])
+already_provided_message = "已收到原派工单 #114。"
+
+[sub_resource type="Resource" id="Q2A"]
+script = ExtResource("review")
+question_id = &"Q2A"
+response_title = "q2a"
+requires_answered = Array[StringName]([&"Q1"])
+excludes_answered = Array[StringName]([&"Q3"])
+pairs = Array[Dictionary]([{"a":{"excerpt_title":"claim","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/work_order_114","version":1,"field_id":"destination"},"route":"passenger","source_kind":"passenger_upload","value":"206"}},{"a":{"excerpt_title":"claim","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/duty","version":1,"field_id":"destination"},"route":"left","source_kind":"duty_record","value":"206"}},{"a":{"excerpt_title":"claim","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/duty","version":1,"field_id":"no_recorded_reassignment"},"route":"left","source_kind":"duty_record","value":"as_of_09_no_reassignment_recorded"}},{"a":{"excerpt_title":"q1","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/work_order_114","version":1,"field_id":"destination"},"route":"passenger","source_kind":"passenger_upload","value":"206"}},{"a":{"excerpt_title":"q1","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/duty","version":1,"field_id":"destination"},"route":"left","source_kind":"duty_record","value":"206"}},{"a":{"excerpt_title":"q1","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/duty","version":1,"field_id":"no_recorded_reassignment"},"route":"left","source_kind":"duty_record","value":"as_of_09_no_reassignment_recorded"}}])
+
+[sub_resource type="Resource" id="Q2B"]
+script = ExtResource("review")
+question_id = &"Q2B"
+response_title = "q2b"
+excludes_answered = Array[StringName]([&"Q1", &"Q3"])
+pairs = Array[Dictionary]([{"a":{"excerpt_title":"claim","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"dsp-208-041/duty","version":1,"field_id":"destination"},"route":"left","source_kind":"duty_record","value":"206"}}])
+supplement_action = "original_order_114"
+supplement_refs = Array[Dictionary]([{"document_id":"dsp-208-041/work_order_114","version":1}])
+
+[sub_resource type="Resource" id="Q3"]
+script = ExtResource("review")
+question_id = &"Q3"
+response_title = "q3"
+pairs = Array[Dictionary]([{"a":{"excerpt_title":"q1","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"ME-OP-04","version":1,"field_id":"article_3"},"route":"system","source_kind":"system_reference","value":"oral_assignment_limit"}},{"a":{"excerpt_title":"q1","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"registry/floor/228","version":1,"field_id":"administrative_access_conditions"},"route":"right","source_kind":"floor_archive","value":"受限（仅限勘测及持单公务）"}},{"a":{"excerpt_title":"q2a","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"ME-OP-04","version":1,"field_id":"article_3"},"route":"system","source_kind":"system_reference","value":"oral_assignment_limit"}},{"a":{"excerpt_title":"q2a","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"registry/floor/228","version":1,"field_id":"administrative_access_conditions"},"route":"right","source_kind":"floor_archive","value":"受限（仅限勘测及持单公务）"}},{"a":{"excerpt_title":"q2b","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"ME-OP-04","version":1,"field_id":"article_3"},"route":"system","source_kind":"system_reference","value":"oral_assignment_limit"}},{"a":{"excerpt_title":"q2b","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"registry/floor/228","version":1,"field_id":"administrative_access_conditions"},"route":"right","source_kind":"floor_archive","value":"受限（仅限勘测及持单公务）"}}])
+
+[sub_resource type="Resource" id="Q4"]
+script = ExtResource("review")
+question_id = &"Q4"
+response_title = "q4"
+pairs = Array[Dictionary]([{"a":{"excerpt_title":"q3","field_id":"utterance_001","route":"main","source_kind":"call_excerpt"},"b":{"ref":{"document_id":"registry/floor/228","version":1,"field_id":"administrative_access_conditions"},"route":"right","source_kind":"floor_archive","value":"受限（仅限勘测及持单公务）"}}])
+
+[resource]
+script = ExtResource("dispatch")
+dispatch_id = &"DSP-208-041"
+passenger_id = &"P-02-114809"
+pickup_floor_id = &"208"
+default_destination_floor_id = &"228"
+dialogue_path = "res://data/dispatches/dsp-208-041/passenger.dialogue"
+dialogue_events = Dictionary[String, String]({"onboard_secured": "claim"})
+review_rules = Array[ExtResource("review")]([SubResource("Q1"), SubResource("Q2A"), SubResource("Q2B"), SubResource("Q3"), SubResource("Q4")])
+initial_document_refs = Array[Dictionary]([{"document_id":"dsp-208-041/role_certificate","version":1}])
+dropoff_titles = Dictionary[String, String]({"205": "exit_205", "206": "exit_206", "208": "exit_208", "228": "exit_228"})
+disclosed_dropoff_titles = Dictionary[String, String]({"206": "exit_206_disclosed", "228": "exit_228_disclosed"})
+disclosure_review_id = &"Q3"
+refusal_title = "refuse"
+pickup_data = {
+"arrival_status_hint": "208 · 接乘待命",
+"outside_audio_idle": "环境底噪",
+"after_open_line": "乘客已进入轿厢",
+"after_open_hint": "梁永革已登舱，岗位证已接收。",
+"after_close_line": "舱门已关闭",
+"after_close_hint": "可按需核验资料或执行运输。",
+"after_close_status_hint": "接乘完成，申报前往 228。"
+}
+front_phase_texts = {
+"WAITING_FOR_PICKUP": {"state": "待接乘 208", "task": "梁永革 · 208 → 228"},
+"ARRIVED_AT_PICKUP": {"state": "208 接乘待开门", "task": "梁永革 · 208 → 228"},
+"DOOR_GREETING_DONE": {"state": "208 接乘", "task": "梁永革 · 208 → 228"},
+"BOARDING_WAIT_DOOR_CLOSE": {"state": "已登舱 · 待关门", "task": "梁永革 · 申报 228"},
+"PASSENGER_ONBOARD": {"state": "乘客在舱", "task": "梁永革 · 申报 228"},
+"ARRIVED_AT_DESTINATION": {"state": "已到站", "task": "梁永革 · 核对放行"},
+"DROPOFF_FEEDBACK": {"state": "乘客离舱中", "task": "等待实际离舱"},
+"DROPOFF_WAIT_DOOR_CLOSE": {"state": "已离舱 · 待关门", "task": "按实际离舱楼层结单"}
+}
+floor_relations = Array[ExtResource("relation")]([SubResource("Floor205"), SubResource("Floor206"), SubResource("Floor208"), SubResource("Floor228")])
+documents = Array[ExtResource("doc")]([ExtResource("doc0"), ExtResource("doc1"), ExtResource("doc2"), ExtResource("doc3"), ExtResource("doc4"), ExtResource("doc5"), ExtResource("doc6"), ExtResource("doc7"), ExtResource("doc8")])

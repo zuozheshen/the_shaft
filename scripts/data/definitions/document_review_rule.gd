@@ -11,3 +11,8 @@ extends Resource
 @export var pairs: Array[Dictionary] = []
 @export var supplement_action: String
 @export var supplement_refs: Array[Dictionary] = []
+
+## 使用同一会话已交付的回应区分可汇合的调查路径。
+@export var requires_answered: Array[StringName] = []
+@export var excludes_answered: Array[StringName] = []
+@export var already_provided_message: String = "相关材料已提供。"

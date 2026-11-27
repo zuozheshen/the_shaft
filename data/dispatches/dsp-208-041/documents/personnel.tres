@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"人员登记库"
+kind = &"personnel_record"
+origin_ref = "res://data/dispatches/dsp-208-041/documents/personnel.tres"
+source_version = "1"
+updated_at = "00:00"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"person_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"person_number"
+display_value = "梁永革 · P-02-114809"
+comparable_value = ["P-02-114809"]
+
+[sub_resource type="Resource" id="Field1"]
+script = ExtResource("field")
+field_id = &"residence"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"residence"
+display_value = "208 倒班技工宿舍"
+comparable_value = ["208"]
+value_type = "floor_id"
+
+[sub_resource type="Resource" id="Field2"]
+script = ExtResource("field")
+field_id = &"unit"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"unit"
+display_value = "机电维护处 · 205 站"
+comparable_value = ["机电维护处 · 205 站"]
+
+[sub_resource type="Resource" id="Field3"]
+script = ExtResource("field")
+field_id = &"employment"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"employment"
+display_value = "正常在职"
+comparable_value = ["正常在职"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"dsp-208-041/personnel"
+owner_type = &"passenger"
+owner_id = &"P-02-114809"
+material_type = &"personnel_record"
+title = "人员基础与在职档案"
+original_text = "人员：梁永革\n编号：P-02-114809\n住区：208 倒班技工宿舍\n单位：机电维护处 · 205 站\n状态：正常在职\n来源：人员登记库\n同步时间：00:00"
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([SubResource("Field0"), SubResource("Field1"), SubResource("Field2"), SubResource("Field3")])

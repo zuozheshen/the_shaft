@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/data/catalogs/passenger_catalog.gd" id="1"]
 
+[ext_resource type="Script" path="res://scripts/data/definitions/passenger_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/passengers/p-02-114809.tres" id="3"]
+
 [resource]
 script = ExtResource("1")
-passengers = []
+passengers = Array[ExtResource("2")]([ExtResource("3")])

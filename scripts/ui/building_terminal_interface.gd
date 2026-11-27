@@ -44,6 +44,7 @@ var _stale_documents: Dictionary = {}
 var _event_ids: Dictionary = {}
 var _next_event: int = 0
 var _reading_positions: Dictionary = {}
+var _expanded_task_history: Dictionary = {}
 var _scroll_revision: int = 0
 var _scroll_pending: bool = false
 
@@ -186,6 +187,14 @@ func scroll_current_content(direction: int) -> void:
 		return
 	var scroll_bar := content_scroll_container.get_v_scroll_bar()
 	var maximum := maxf(0.0, scroll_bar.max_value - scroll_bar.page)
+	if direction > 0 and content_scroll_container.scroll_vertical >= floori(maximum) \
+			and _current_section == Section.PASSENGER_RECORD:
+		var document := _current_document()
+		var key := _document_key(document) if not document.is_empty() else ""
+		if document.get("fields", {}).has("task_history") and not _expanded_task_history.has(key):
+			_expanded_task_history[key] = true
+			_render_record()
+			return
 	content_scroll_container.scroll_vertical = int(clampf(
 		float(content_scroll_container.scroll_vertical + direction * scroll_step), 0.0, maximum))
 
@@ -202,6 +211,7 @@ func _reset_session(session: int) -> void:
 	_event_ids.clear()
 	_next_event = 0
 	_reading_positions.clear()
+	_expanded_task_history.clear()
 	_render_system_log()
 	_restore_scroll_after_layout()
 	section_changed.emit(_current_section)
@@ -298,9 +308,15 @@ func _render_record() -> void:
 	if String(document.document_id).begins_with("registry/passenger/"):
 		# 旧身份档案只在左台展开；取得记录保留原文。
 		original_text = original_text.replace("{dispatch}", demo_flow_manager.get_dispatch_text())
+	var has_history: bool = document.fields.has("task_history")
+	var history_expanded := _expanded_task_history.has(_document_key(document))
+	if has_history:
+		original_text += "\n\n" + ("任务历史" if history_expanded else "继续下滚展开任务历史")
 	terminal_content_label.text = original_text
 	for field: Dictionary in document.fields.values():
-		if field.has_value:
+		if has_history and field.field_id not in ["task_history", "no_recorded_reassignment"]:
+			continue
+		if field.has_value and (not has_history or history_expanded):
 			_record_fields.add_child(HSeparator.new())
 			_record_fields.add_child(_reading_label(field.display_value))
 	if _stale_documents.has(_document_key(document)):

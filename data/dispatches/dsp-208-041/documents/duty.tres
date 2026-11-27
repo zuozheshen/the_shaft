@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"205 站排班系统"
+kind = &"duty_record"
+origin_ref = "res://data/dispatches/dsp-208-041/documents/duty.tres"
+source_version = "1"
+updated_at = "09:00"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"destination"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"destination"
+display_value = "206 · 3 号回水泵异响排查"
+comparable_value = ["206"]
+value_type = "floor_id"
+
+[sub_resource type="Resource" id="Field1"]
+script = ExtResource("field")
+field_id = &"task_time"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"task_time"
+display_value = "08:00–12:00"
+comparable_value = ["08:00–12:00"]
+
+[sub_resource type="Resource" id="Field2"]
+script = ExtResource("field")
+field_id = &"order_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"order_number"
+display_value = "#114"
+comparable_value = ["#114"]
+
+[sub_resource type="Resource" id="Field3"]
+script = ExtResource("field")
+field_id = &"task_history"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"task_history"
+display_value = "07:50 · 205 调度签发 #114"
+comparable_value = ["07:50 · 205 调度签发 #114"]
+
+[sub_resource type="Resource" id="Field4"]
+script = ExtResource("field")
+field_id = &"no_recorded_reassignment"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"no_recorded_reassignment"
+display_value = "截至 09:00 · 未登记目的地变更"
+comparable_value = ["as_of_09_no_reassignment_recorded"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"dsp-208-041/duty"
+owner_type = &"passenger"
+owner_id = &"P-02-114809"
+material_type = &"duty_record"
+title = "当班排班与工作任务记录"
+original_text = "人员：梁永革\n班次：08:00–16:00\n来源：205 站排班系统\n同步时间：09:00\n\n当前任务\n206 · 3 号回水泵异响排查\n时段：08:00–12:00\n单号：#114"
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([SubResource("Field0"), SubResource("Field1"), SubResource("Field2"), SubResource("Field3"), SubResource("Field4")])

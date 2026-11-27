@@ -203,6 +203,9 @@ static func _validate_dispatches(
 			else:
 				archive_ids[document.owner_id] = document.document_id
 		_validate_review_rules(dispatch, report, context)
+		for ref: Dictionary in dispatch.initial_document_refs:
+			if not _is_dispatch_upload(dispatch, ref):
+				report.add_error(&"INITIAL_UPLOAD_INVALID", context, "登舱材料必须引用本单乘客的明确上传文档。")
 		validate_documents(dispatch.documents, report, context, {
 			"floor": floor_ids, "passenger": passenger_ids,
 			"dispatch": {String(dispatch.dispatch_id): dispatch},
@@ -596,6 +599,14 @@ static func _validate_dialogue_titles(
 	titles: Dictionary,
 	report: ContentValidationReport
 ) -> void:
+	var dropoff := dispatch.dropoff_titles.values() + dispatch.disclosed_dropoff_titles.values()
+	if not dispatch.refusal_title.is_empty():
+		dropoff.append(dispatch.refusal_title)
+	if not dropoff.is_empty():
+		var resource := load(dispatch.dialogue_path) as DialogueResource if ResourceLoader.exists(dispatch.dialogue_path) else null
+		for title: String in dropoff:
+			if not titles.has(title) or not DialogueManagerAdapter.is_event_title(resource, title):
+				report.add_error(&"DROPOFF_DIALOGUE_INVALID", context, "无效的离舱对白标题：%s。" % title)
 	for key: String in dispatch.dialogue_events:
 		var title := dispatch.dialogue_events[key]
 		if key not in DispatchDefinition.DIALOGUE_EVENT_KEYS or not titles.has(title):
@@ -760,11 +771,16 @@ static func _validate_review_rules(dispatch: DispatchDefinition, report: Content
 		if not DialogueManagerAdapter.is_event_title(resource, rule.response_title, true, rule.supplement_action):
 			report.add_error(&"REVIEW_RESPONSE_INVALID", context, "回应标题或授权补件动作无效。")
 		for ref: Dictionary in rule.supplement_refs:
-			var found := false
-			for document: DocumentDefinition in dispatch.documents:
-				if document != null and document.document_id == ref.document_id and document.version == ref.version \
-						and document.source != null and document.source.kind == &"passenger_upload" \
-						and document.owner_type == &"passenger" and document.owner_id == dispatch.passenger_id:
-					found = true
-			if not found:
+			if not _is_dispatch_upload(dispatch, ref):
 				report.add_error(&"REVIEW_SUPPLEMENT_INVALID", context, "补件必须引用本单乘客的明确上传文档。")
+
+
+static func _is_dispatch_upload(dispatch: DispatchDefinition, ref: Dictionary) -> bool:
+	if not DispatchDocumentState.valid_ref(ref):
+		return false
+	for document: DocumentDefinition in dispatch.documents:
+		if document != null and document.document_id == ref.document_id and document.version == ref.version \
+				and document.source != null and document.source.kind == &"passenger_upload" \
+				and document.owner_type == &"passenger" and document.owner_id == dispatch.passenger_id:
+			return true
+	return false

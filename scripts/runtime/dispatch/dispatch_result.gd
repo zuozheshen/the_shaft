@@ -7,7 +7,10 @@ var dispatch_id: StringName
 var passenger_id: StringName
 ## 兼容字段：以乘客实际离舱楼层为准。
 var destination_floor_id: StringName
+var pickup_floor_id: StringName
 var requested_floor_id: StringName
+var matches_requested_destination: bool
+var answered_reviews: Array[StringName] = []
 var travel_legs: Array[Dictionary] = []
 var acquired_information: Array[Dictionary] = []
 var completion_order: int

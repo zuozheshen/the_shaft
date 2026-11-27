@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://dgljaurwp21c7"
+path="res://.godot/imported/passenger.dialogue-549cb8827b37fc1e0a40fd3ef4c7ad6e.tres"
+
+[deps]
+
+source_file="res://data/dispatches/dsp-208-041/passenger.dialogue"
+dest_files=["res://.godot/imported/passenger.dialogue-549cb8827b37fc1e0a40fd3ef4c7ad6e.tres"]
+
+[params]
+
+defaults=true

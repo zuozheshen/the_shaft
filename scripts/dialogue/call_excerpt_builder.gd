@@ -15,7 +15,7 @@ static func build(excerpt: Dictionary, session: int, passenger_id: StringName,
 	if event_id.is_empty() or title.is_empty() or version.is_empty() or rows.is_empty() or presented_at <= 0.0:
 		return null
 
-	var id := "call_%s" % event_id.replace(":", "_")
+	var id := document_id(event_id)
 	var origin := "%s#%s/%s" % [resource_path, title, event_id]
 	var occurred := Time.get_datetime_string_from_unix_time(int(excerpt.occurred_at))
 	var presented := Time.get_datetime_string_from_unix_time(int(presented_at))
@@ -58,3 +58,7 @@ static func _source(id: String, origin: String, version: String) -> DocumentSour
 	source.origin_ref = origin
 	source.source_version = version
 	return source
+
+
+static func document_id(event_id: String) -> String:
+	return "call_%s" % event_id.replace(":", "_")

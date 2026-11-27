@@ -17,7 +17,7 @@
 
 ## 核心与结构
 
-- 当前为重新设计流程准备的空舱基线：初始停靠 318，输入完整编号自动查询楼层名称、功能、区域、准入和现状，拨杆直接请求行驶。没有正式乘客、派单、对白或值班资源，不自动启动旧演示。
+- 正式入口停靠 318，休息菜单点击「开始值守」后接入首单 DSP-208-041，接乘 208，申报 228。输入完整编号自动查楼层，拨杆执行现有物理联锁。首次登舱接收岗位证，W 的 Q1 或 Q2-B 可取得原定 206 的 #114。
 - `scenes/main/main_3d.tscn` 组合游戏运行层、三维操作舱和 RuntimeConnector3D。入口 UID 由 Godot 解析。
 - `scenes/runtime/game_runtime.tscn` / GameRuntime 持有唯一 DemoFlowManager；后者协调 ElevatorRuntimeState、DispatchLifecycle、ShiftRunner 和 UIHistoryState。
 - `scenes/elevator/elevator_cabin_3d.tscn` 提供固定视角/交互。CabinInterfaceRouter3D 暴露主、左、右三台；左台使用 3D 屏幕 SubViewport、三枚实体栏目键、独立未读灯和带轴向刻线的滚轮，屏幕不再直接接收触控输入；左/右台屏面统一使用深青底、浅色字和同组机身金属材质。主台使用实体监视器、麦克风底座摘录、CAM/门按钮、三灯与 CASE/PHASE 状态条；右台使用实体信息屏、独立 LCD、调阅档案键、4×3 键盘和执行拨杆。
@@ -30,11 +30,11 @@
 - 主台 #64 静态表面为米白与各级灰色，CAM未选中帽炭灰、安装框/麦杆近黑，原功能状态色保留。26 Mesh仅补UV/材质，7 GLB边界与槽数保持；1024/512/256微表面采用官方CC0 NormalGL/Roughness派生，项目色板、自制麦头网罩及1024 Atlas独立控制。Atlas仅少量应用于CRT散热/检修条（1处通风、2个固定螺丝、UNIT01）与11个既有固定铭牌，不增几何。铭牌保持原薄盒/Transform，共用外部Atlas材质，原Label3D路径/文本保留隐藏；CAM/OPEN/CLOSE外部状态材质按实例隔离。来源/许可/hash记录、确定性派生脚本与重建命令见资产规范；CASE/监控内容保持动态，实际阶段与验收状态以#64有效评论为准。
 - 标准手柄通过语义 Input Actions 复用固定转向与唯一业务动作；CabinInteractionController3D 依据当前台位热点的相机投影维护互斥的 3D 焦点。左台滚轮不进入 A 键焦点，只由鼠标滚轮或限速的右摇杆上下驱动。
 - `scenes/ui/` 下 ConsoleInterface、BuildingTerminalInterface、DestinationControlInterface 通过显式注入和流程命令访问业务。
-- ContentRegistry 从四个 Catalog 加载内容。Floor Catalog 登记 318、001、002 和[楼层数据库 V1.1](docs/development/demo-floor-catalog-v1-1.md)的 34 层。Passenger、Dispatch、Shift Catalog 均为空。FloorDefinition 保存三位字符串编号、当前档案、曾用名、历史背景和静态停靠配置，顺序来自 Catalog。Dialogue Manager、适配器及人物/派单/值班 Resource 类型保留，等待后续明确设计。
+- ContentRegistry 从四个 Catalog 加载内容。Floor Catalog 登记 318、001、002 和[楼层数据库 V1.1](docs/development/demo-floor-catalog-v1-1.md)的 34 层。Passenger、Dispatch、Shift Catalog 分别登记梁永革、DSP-208-041 和单派单首班。FloorDefinition 保存三位字符串编号、当前档案、曾用名、历史背景和静态停靠配置，顺序来自 Catalog。Dialogue Manager、适配器及人物/派单/值班 Resource 类型保留，等待后续明确设计。
 - `scenes/presentation/monitor_test_stage_3d.tscn` 是正式主场景当前使用的监控摄影棚：可替换楼层切片、纸片乘客、双开门。MonitorCameraController3D 使用同一个世界和一台监控摄像机切换两个机位；MonitorPresentationCoordinator3D 协调门与乘客动作。
 - 楼层视觉由独立 FloorVisualProfile Resource 配置，位于 `data/presentation/floor_visuals/`。现有协调器在 setup 和实际到站时先应用楼层视觉，再同步乘客；移动中保持上一楼层。正式 Profile 与 fallback 由操作舱场景显式注入。
 - #76 的318已通过人工视觉验收并正式绑定 ART09 Darker R3：八平面、64 px/m、原127色、烘焙为主的Hybrid；正式源floor_318_art09_darker_r3.aseprite，批准Palette和receipt独立记录。Surface、具名遮罩与光照参数分离，通用baker供同结构楼层复用；R3售货机收边为资产专用步骤。原V2/V3及Surface/Lighting候选保留历史。共享动态编号仍深灰无描边贴墙，318位置/大小/颜色冻结；纹理保持白色×Profile tint、Nearest/Unshaded/Alpha Scissor .5，空纹理/reset恢复原材质。制作与正式发布命令见docs/development/floor-lighting-bake.md和docs/development/aseprite-floor-pipeline.md。
-- 监控舱内、固定门区与乘客使用渲染层 2；门外环境使用层 3 和一盏共用门外灯。监控摄像机可见层 2+3，玩家摄像机排除这两层。测试层使用通用切片与 Profile tint 区分，318 继续使用既有正式纹理。
+- 监控舱内、固定门区与乘客使用渲染层 2；门外环境使用层 3 和一盏共用门外灯。监控摄像机可见层 2+3，玩家摄像机排除这两层。各楼层暂共用 318 的正式门外纹理，墙面数字按实际停靠楼层刷新。
 - #66 的舱体材质 V1 保留原生 CSG/BoxMesh，在操作舱四壁/地面/天花、监控乘客舱已有大面及门/框/槛绑定六个共享外部材质；三条无碰撞地脚收边独立挂在“灰盒环境/基础收边”。六张 1024 Normal/Roughness 与独立派生脚本不修改 ART-02 资产或灯光。来源、重建与 reimport 边界见资产规范；实际验收状态以 #66 有效评论为准。
 
 - 舱壁喷漆钢板 V2（#72 / ART-07）使用独立 cabin_wall_panels_v2.blend/source.py → 单一 GLB → visual wrapper，由原 cabin_assembly_v3 装配挂接；原四壁/收边节点保留隐藏，检修门、记录和天花盖板继续沿用。12 块大板的可见面保持旧 V3 ±1.693m，24mm 厚度向墙内展开，台体隐藏安装区局部避让；主/右台约 15mm、左台约 10.5mm 最小间隙。原 CSG、台位、Camera、灯光与业务不变；材质复用既有 V1 微表面。独立重建命令、CSG 对缝底可见深度的限制与历史 #66 生成器边界见资产规范，实际验收仍以 Issue 为准。
@@ -44,9 +44,9 @@
 ## 已实现与冻结职责
 
 - 已有内容契约校验、统一流程命令、派单阶段与状态隔离；通用流程通过 tests/fixtures/runtime/ 的无剧情夹具验证，夹具不注册进正式 Catalog。
-- 共享资料使用 Document/Field/Source 与文档版本；唯一 DispatchDocumentState 由 ActiveDispatchState 持有，生命周期撤销旧 session。DemoFlowManager 窄接口负责原子乘客收件、系统参考打开、左/右台查询完成取得、主台通话摘录、正式索证/质疑记录；W 只注入受限 Callable 端口。Registry 定义不等于玩家已取得；W 审查使用派单配置的条款适用性及字段组合规则，经统一验证后排入主台乘客回应；规则、补件与回应的示例只装入测试派单。契约与旧 #84–#90 审计见 [共享资料契约](docs/design/case-001-document-contract.md)。
+- 共享资料使用 Document/Field/Source 与文档版本；唯一 DispatchDocumentState 由 ActiveDispatchState 持有，生命周期撤销旧 session。DemoFlowManager 窄接口负责原子乘客收件、系统参考打开、左/右台查询完成取得、主台通话摘录、正式索证/质疑记录；W 只注入受限 Callable 端口。Registry 定义不等于玩家已取得；W 审查使用派单配置的条款适用性及字段组合规则，经统一验证后排入主台乘客回应；DSP-208-041 按同一取得渠道配置 Q1–Q4。摘录使用真实会话、固定文书版本和实际原句来源，Q1 与 Q2-B 共用 #114。契约与旧 #84–#90 审计见 [共享资料契约](docs/design/case-001-document-contract.md)。
 - VerificationTerminal3D 挂在既有玩家 Camera 下，用 Blender 机壳和独立 CanvasLayer 表现 W/View 呼出终端。按可用画面的宽高上限等比缩放，用模型 16:9 内屏的四角投影定位 CanvasLayer。Inspector 的宽高参数是画面边距限制，不改变物理比例。VerificationWorkspace/DocumentWindow只持受限资料端口、固定版本引用和本单窗口/滚动/阅读状态，从屏幕下方垂直开合。可折左目录按取得渠道分为乘客材料、规程与样板、人员记录、楼层档案和陈述摘录；目录找回同版本的已开文档，整理窗口负责并排；RuntimeConnector转发session及资料变化。历史入口默认折叠在对应文档内部，仅在已取得旧版确实存在时显示；关闭旧版后可从所属栏目打开最新、再从文件内精确重开旧版。引用来自取得事件，无第二版本库。双证据框各自清空，主体定位精确版本的字段或原文；交付失败提示保留，玩家界面没有重试入口。W开关键优先消费，开合期拦截资料操作，完全展开后其余键盘交给聚焦GUI，GUI后拦截剩余键；输入接管同时阻断三台事件和手柄轮询，主监视器继续解析，W 遮挡时暂缓呈现，收起后恢复有效原焦点或当前台位默认焦点，持有输入释放/回中后再使用。局部字号随画布实际缩放补偿，正式空舱仍无自动资料/剧情；手动夹具预览见[手动资料预览](tests/docs/visual-and-manual.md#手动资料预览)。
-- #98 的运输使用原右台拨杆及运行联锁。乘客在舱且门关闭时，可在停靠后重新选路；发车成功才追加行程。OPEN 后的离舱动作以派单会话、动作代次和楼层核对完成回执，失败时保留派单并恢复舱内，收到有效回执后才由 CLOSE 结单。结果保留请求楼层、实际行程和离舱层、已取得资料的版本和来源。
+- #98 的运输使用原右台拨杆及运行联锁。乘客在舱且门关闭时，可在停靠后重新选路；发车成功才追加行程。OPEN 后的离舱动作以派单会话、动作代次和楼层核对完成回执，失败时保留派单并恢复舱内，收到有效回执后才由 CLOSE 结单。DSP-208-041 在 205、206、208、228 允许离舱，其他有效停靠层可开门并拒绝离舱，关门可继续运输。结果附接乘、申报、实际行程和离舱、已交付核验问题及资料取得记录。
 - 已有三台 UI、实时监控、分层 2.5D 切片、纸片乘客、门动画和登/离舱表现。
 - 正式业务状态归运行层；表现层不另存派单数据库或决定业务结果。摄像头提供证据，乘客内容来自资源而非 UI 硬编码。
 - 不重复创建 GameRuntime、DemoFlowManager、ContentRegistry、DialogueManager、第二套业务状态机或第二 Godot 项目。
@@ -64,7 +64,7 @@
 
 ## 内容重置后的验证边界
 
-- 正式 ContentResetTests 验证空闲启动、零乘客/派单、三层往返与失效楼层拒绝。
+- ContentResetTests 验证正式值守接入首单，并在结束值班后验证空舱查档和自由停靠。DSP208041Tests 通过真实操作台与实际对白解析验证本单核验、拒绝离舱、续运和结单。
 - camera_feeds 及其 getter、内容校验已删除；监控继续使用真实渲染链。
 - 未配置 initial_shift 为正常空闲态，不当成空值班错误或值班已结束。
 - 历史美术源、素材重建工具和开发日志保留；它们不代表旧剧情仍在正式运行。

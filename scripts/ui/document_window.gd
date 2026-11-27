@@ -12,6 +12,7 @@ signal geometry_changed
 signal history_requested(ref: Dictionary)
 signal focus_layout_changed
 signal review_field_requested(ref: Dictionary)
+signal reference_link_requested(target: String)
 
 var review_enabled := false
 var statement_blocks: Array = []
@@ -22,6 +23,7 @@ var _selecting_quote := false
 var _selection_generation := 0
 var _developer_scroll := -1
 var _review_buttons: Array[Button] = []
+var _reference_links: Array[LinkButton] = []
 var document_ref: Dictionary = {}
 var receipt: Dictionary = {}
 var scroll: ScrollContainer
@@ -149,6 +151,9 @@ func show_document(value: Dictionary, latest: int) -> void:
 	if not statement_blocks.is_empty():
 		_render_statements(doc)
 		return
+	if doc.source.kind == "system_reference" and doc.material_type == "system_reference_index":
+		_render_reference_index(doc.original_text)
+		return
 	_fixed_aspect = BODY_RENDERER.render(body, doc, _render_field)
 	if _fixed_aspect > 0.0:
 		var work_order: bool = doc.material_type == "transfer_work_order"
@@ -161,6 +166,40 @@ func show_document(value: Dictionary, latest: int) -> void:
 		scroll.add_theme_stylebox_override("panel", STYLE.box(reader, STYLE.EDGE, 0, 0, 0))
 		# 标题或版本操作的高度改变后，正文仍沿用单据比例。
 		(scroll.get_parent() as VBoxContainer).minimum_size_changed.connect(constrain)
+
+
+func _render_reference_index(text: String) -> void:
+	var link_pattern := RegEx.create_from_string("\\[([^\\]]+)\\]\\(([^)]+)\\)")
+	for line: String in text.split("\n", false):
+		var links := link_pattern.search_all(line)
+		if links.is_empty():
+			body.add_child(BODY_RENDERER.text_label(line))
+			continue
+		var row := HBoxContainer.new()
+		body.add_child(row)
+		for link in links:
+			var button := LinkButton.new()
+			button.text = link.get_string(1)
+			button.tooltip_text = "转到完整规程 " + button.text
+			button.add_theme_color_override("font_color", STYLE.PICKED)
+			button.add_theme_color_override("font_hover_color", STYLE.INK)
+			button.add_theme_color_override("font_focus_color", STYLE.INK)
+			button.pressed.connect(reference_link_requested.emit.bind(link.get_string(2)))
+			button.focus_entered.connect(func() -> void: scroll.ensure_control_visible(row))
+			row.add_child(button)
+			_reference_links.append(button)
+		var summary := BODY_RENDERER.text_label(line.substr(links.back().get_end()))
+		summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(summary)
+
+
+func locate_reference_section(section: String) -> void:
+	# 新开的文书先完成布局，已有窗口沿用当前尺寸计算条款位置。
+	await get_tree().process_frame
+	for block: Control in body.get_children():
+		if block.get_meta("regulation_section", "") == section:
+			scroll.scroll_vertical = roundi(block.position.y)
+			return
 
 
 func _render_field(parent: Control, field: Dictionary, surface := Color.TRANSPARENT) -> Label:
@@ -197,6 +236,8 @@ func focus_controls() -> Array[Control]:
 			result.append(_quote_join)
 	for button in _review_buttons:
 		result.append(button)
+	for link in _reference_links:
+		result.append(link)
 	return result
 
 func scroll_by(amount: int) -> void:

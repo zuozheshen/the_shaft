@@ -110,7 +110,7 @@ context_scroll_down={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://tests/fixtures/runtime/test_passenger.dialogue", "res://tests/fixtures/runtime/test_call_excerpt.dialogue", "res://tests/fixtures/runtime/test_document_review.dialogue")
+locale/translations_pot_files=PackedStringArray("res://tests/fixtures/runtime/test_passenger.dialogue", "res://tests/fixtures/runtime/test_call_excerpt.dialogue", "res://tests/fixtures/runtime/test_document_review.dialogue", "res://data/dispatches/dsp-208-041/passenger.dialogue")
 
 [physics]
 

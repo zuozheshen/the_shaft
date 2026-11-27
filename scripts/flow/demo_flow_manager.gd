@@ -184,7 +184,12 @@ func _complete_active_dispatch_internal(
 		active.exited_floor_id,
 		shift_runner.get_completed_count() + 1
 	)
+	result.pickup_floor_id = dispatch.pickup_floor_id
 	result.requested_floor_id = active.requested_floor_id
+	result.matches_requested_destination = result.destination_floor_id == result.requested_floor_id
+	for event: Dictionary in active.document_state.passenger_events.values():
+		if event.has("question_id") and event.status in ["resolved", "presented"]:
+			result.answered_reviews.append(event.question_id)
 	result.travel_legs = active.travel_legs.duplicate(true)
 	# 逐次取得记录保留历史版本；只复制引用、来源及取得渠道。
 	var session := get_document_session_id()
@@ -421,6 +426,8 @@ func request_open_cabin_door() -> FlowCommandResultScript:
 		FlowCommandResultScript.DOOR_OPENED,
 	]
 	var message: String = ""
+	var dispatch := get_active_dispatch()
+	var refused_exit := false
 	if previous_phase in [
 		DispatchPhase.ARRIVED_AT_PICKUP,
 		DispatchPhase.DOOR_GREETING_DONE,
@@ -435,18 +442,19 @@ func request_open_cabin_door() -> FlowCommandResultScript:
 		result_effects.append(FlowCommandResultScript.PASSENGER_BOARDED)
 		message = get_after_open_hint()
 	elif previous_phase == DispatchPhase.ARRIVED_AT_DESTINATION:
+		refused_exit = not dispatch.refusal_title.is_empty() and not dispatch.dropoff_titles.has(get_current_floor())
 		if get_current_floor() != get_selected_target_floor() \
 				or not _travel_interlock_clear() \
-				or not dispatch_lifecycle.begin_dropoff_feedback():
+				or (not refused_exit and not dispatch_lifecycle.begin_dropoff_feedback()):
 			return FlowCommandResultScript.failure(
 				&"PHASE_TRANSITION_REJECTED",
 				"当前流程状态无法开始乘客反馈。",
 				previous_phase,
 				get_case_phase()
 			)
-		result_effects.append(
-			FlowCommandResultScript.DROPOFF_FEEDBACK_REQUESTED
-		)
+		# 拒绝时正常开门，仍在已抵达阶段，关门后可按原联锁继续运输。
+		if not refused_exit:
+			result_effects.append(FlowCommandResultScript.DROPOFF_FEEDBACK_REQUESTED)
 
 	# 门状态写入放在阶段原子操作之后；通过前置检查后该基础写入不会失败。
 	if not elevator_runtime_state.set_cabin_door_open(true):
@@ -458,9 +466,13 @@ func request_open_cabin_door() -> FlowCommandResultScript:
 		)
 	case_updated.emit()
 	if FlowCommandResultScript.PASSENGER_BOARDED in result_effects:
+		if not dispatch.initial_document_refs.is_empty():
+			var initial := receive_passenger_batch(session, &"boarding_initial", dispatch.initial_document_refs)
+			if not initial.succeeded:
+				push_error("已配置的乘客登舱材料无法取得：%s。" % initial.code)
 		_record_passenger_event(session, "passenger_boarded")
-	elif FlowCommandResultScript.DROPOFF_FEEDBACK_REQUESTED in result_effects:
-		_record_passenger_event(session, "destination_opened", dispatch_lifecycle.get_active_state().travel_legs.size())
+	elif previous_phase == DispatchPhase.ARRIVED_AT_DESTINATION and _current_document_state(session) != null:
+		_record_dropoff_dialogue(session, dispatch, refused_exit)
 	return FlowCommandResultScript.success(
 		&"DOOR_OPENED",
 		message,
@@ -1197,13 +1209,25 @@ func _document_command_result(result: Dictionary) -> FlowCommandResultScript:
 	return FlowCommandResultScript.failure(code, "该条款当前不适用。" if code == &"RULE_NOT_APPLICABLE" else "当前无法执行资料请求。")
 
 
-func _record_passenger_event(session: int, key: String, leg: int = 0) -> void:
+func _record_dropoff_dialogue(session: int, dispatch: DispatchDefinition, refused: bool) -> void:
+	var leg := dispatch_lifecycle.get_active_state().travel_legs.size()
+	if refused:
+		_record_passenger_event(session, "destination_refused", leg, dispatch.refusal_title)
+		return
+	var floor_id := get_current_floor()
+	var title: String = dispatch.dropoff_titles.get(floor_id, "")
+	if DocumentReviewMatcher.review_answered(_current_document_state(session), dispatch.disclosure_review_id):
+		title = dispatch.disclosed_dropoff_titles.get(floor_id, title)
+	_record_passenger_event(session, "destination_opened", leg, title)
+
+
+func _record_passenger_event(session: int, key: String, leg: int = 0, title_override := "") -> void:
 	var event_key := "%s:%d" % [key, leg] if leg > 0 else key
 	var state := _current_document_state(session)
 	if state == null or state.passenger_events.has(event_key):
 		return
 	var dispatch := get_active_dispatch()
-	var title: String = dispatch.dialogue_events.get(key, "")
+	var title: String = dispatch.dialogue_events.get(key, "") if title_override.is_empty() else title_override
 	if title.is_empty():
 		return
 	state.passenger_events[event_key] = {
@@ -1332,7 +1356,7 @@ func _submit_review(session: int, operation_id: StringName, refs: Array,
 	var dispatch := get_active_dispatch()
 	var rules: Array[DocumentReviewRule] = []
 	for rule: DocumentReviewRule in dispatch.review_rules:
-		if not DocumentReviewMatcher.valid(rule):
+		if not DocumentReviewMatcher.valid(rule) or not DocumentReviewMatcher.path_matches(rule, state):
 			continue
 		if material:
 			if a.requirement_key == String(rule.requirement_key) and a.applicability_key == String(rule.applicability_key) \
@@ -1348,19 +1372,20 @@ func _submit_review(session: int, operation_id: StringName, refs: Array,
 		state.review_operations[operation_id] = {"refs": normalized, "key": key}
 		var existing: Dictionary = state.passenger_events[key]
 		if material and existing.supplement_done and existing.status != "failed":
-			return _review_result(true, &"ALREADY_PROVIDED", "相关材料已提供。")
+			return _review_result(true, &"ALREADY_PROVIDED", rule.already_provided_message)
 		return _review_already(existing)
 	var target := {"type": "passenger", "id": String(dispatch.passenger_id)}
 	if material:
 		for receipt: Dictionary in state.get_documents(session, true):
 			var doc: Dictionary = receipt.document
 			if doc.owner_type == target.type and doc.owner_id == target.id and doc.material_type == a.required_material_type:
-				return _review_result(true, &"ALREADY_PROVIDED", "相关材料已提供。")
+				return _review_result(true, &"ALREADY_PROVIDED", rule.already_provided_message)
 	var supplements: Array[DocumentDefinition] = []
 	for ref: Dictionary in rule.supplement_refs:
 		var doc := ContentRegistry.get_document_definition(String(dispatch.dispatch_id), ref) as DocumentDefinition
 		if doc == null or doc.owner_id != dispatch.passenger_id or doc.owner_type != &"passenger" \
-				or doc.source == null or doc.source.kind != &"passenger_upload" or String(doc.material_type) != a.required_material_type:
+				or doc.source == null or doc.source.kind != &"passenger_upload" \
+				or (material and String(doc.material_type) != a.required_material_type):
 			return _review_result(false, &"REVIEW_UNAVAILABLE", "该回应暂不可用。")
 		supplements.append(doc.duplicate(true) as DocumentDefinition)
 	if not supplements.is_empty() and ContentRegistry.validate_document_definitions(supplements).has_errors():

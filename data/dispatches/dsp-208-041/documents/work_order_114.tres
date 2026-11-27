@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"205 调度 · 周"
+kind = &"passenger_upload"
+origin_ref = "res://data/dispatches/dsp-208-041/documents/work_order_114.tres"
+source_version = "1"
+updated_at = "07:50"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"destination"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"destination"
+display_value = "206"
+comparable_value = ["206"]
+value_type = "floor_id"
+
+[sub_resource type="Resource" id="Field1"]
+script = ExtResource("field")
+field_id = &"person_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"person_number"
+display_value = "梁永革"
+comparable_value = ["P-02-114809"]
+
+[sub_resource type="Resource" id="Field2"]
+script = ExtResource("field")
+field_id = &"department_job_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"department_job_number"
+display_value = "ME-02-307"
+comparable_value = ["ME-02-307"]
+
+[sub_resource type="Resource" id="Field3"]
+script = ExtResource("field")
+field_id = &"task_time"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"task_time"
+display_value = "今日 08:00–12:00"
+comparable_value = ["今日 08:00–12:00"]
+
+[sub_resource type="Resource" id="Field4"]
+script = ExtResource("field")
+field_id = &"maintenance_task"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"maintenance_task"
+display_value = "3 号回水泵异响排查及紧固"
+comparable_value = ["3 号回水泵异响排查及紧固"]
+
+[sub_resource type="Resource" id="Field5"]
+script = ExtResource("field")
+field_id = &"issued_by"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"issued_by"
+display_value = "205 调度 · 周"
+comparable_value = ["205 调度 · 周"]
+
+[sub_resource type="Resource" id="Field6"]
+script = ExtResource("field")
+field_id = &"issued_at"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"issued_at"
+display_value = "07:50"
+comparable_value = ["07:50"]
+
+[sub_resource type="Resource" id="Field7"]
+script = ExtResource("field")
+field_id = &"order_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"order_number"
+display_value = "#114"
+comparable_value = ["#114"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"dsp-208-041/work_order_114"
+owner_type = &"passenger"
+owner_id = &"P-02-114809"
+material_type = &"maintenance_work_order"
+title = "机电维护处 · 外勤电子派工单"
+original_text = ""
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([SubResource("Field0"), SubResource("Field1"), SubResource("Field2"), SubResource("Field3"), SubResource("Field4"), SubResource("Field5"), SubResource("Field6"), SubResource("Field7")])

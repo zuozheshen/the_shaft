@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"机电维护处"
+kind = &"passenger_upload"
+origin_ref = "res://data/dispatches/dsp-208-041/documents/role_certificate.tres"
+source_version = "1"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"person_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"person_number"
+display_value = "梁永革"
+comparable_value = ["P-02-114809"]
+
+[sub_resource type="Resource" id="Field1"]
+script = ExtResource("field")
+field_id = &"role"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"role"
+display_value = "二级管网钳工"
+comparable_value = ["二级管网钳工"]
+
+[sub_resource type="Resource" id="Field2"]
+script = ExtResource("field")
+field_id = &"qualification"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"qualification"
+display_value = "所属 205 站"
+comparable_value = ["205"]
+value_type = "floor_id"
+
+[sub_resource type="Resource" id="Field3"]
+script = ExtResource("field")
+field_id = &"endorsement"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"endorsement"
+display_value = "复核有效至 43-02"
+comparable_value = ["43-02"]
+
+[sub_resource type="Resource" id="Field4"]
+script = ExtResource("field")
+field_id = &"department_job_number"
+subject_type = &"passenger"
+subject_id = &"P-02-114809"
+comparison_key = &"department_job_number"
+display_value = "ME-02-307"
+comparable_value = ["ME-02-307"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"dsp-208-041/role_certificate"
+owner_type = &"passenger"
+owner_id = &"P-02-114809"
+material_type = &"maintenance_role_certificate"
+title = "机电维护处 · 岗位证"
+original_text = ""
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([SubResource("Field0"), SubResource("Field1"), SubResource("Field2"), SubResource("Field3"), SubResource("Field4")])

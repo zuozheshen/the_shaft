@@ -11,6 +11,14 @@ extends Resource
 ## 成功的业务事件 → 预编写陈述标题。没有配置的事件保持静默。
 @export var dialogue_events: Dictionary[String, String] = {}
 @export var review_rules: Array[DocumentReviewRule] = []
+## 派单声明的首批上传，只在乘客实际登舱时取得。
+@export var initial_document_refs: Array[Dictionary] = []
+
+## 按层配置离舱台词。只在配置了拒绝对白时限制乘客自己选择下梯的楼层。
+@export var dropoff_titles: Dictionary[String, String] = {}
+@export var disclosed_dropoff_titles: Dictionary[String, String] = {}
+@export var disclosure_review_id: StringName
+@export var refusal_title: String
 
 const DIALOGUE_EVENT_KEYS := [
 	"dispatch_started", "arrived_at_pickup", "passenger_boarded",

@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="DocumentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/document_definition.gd" id="doc"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_source_definition.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/data/definitions/document_field_definition.gd" id="field"]
+
+[sub_resource type="Resource" id="Source"]
+script = ExtResource("source")
+source_id = &"机电维护处（205 站调度室）"
+kind = &"system_reference"
+origin_ref = "res://data/documents/regulations/me-op-04.tres"
+source_version = "1.0"
+
+[sub_resource type="Resource" id="Field0"]
+script = ExtResource("field")
+field_id = &"article_2"
+subject_type = &"system"
+subject_id = &"机电维护处（205 站调度室）"
+comparison_key = &"article_2"
+display_value = "第二条 电子作业授权要求\n\n本处外勤人员前往受限作业楼层（包括但不限于 206 主换热与风机站、212 隔火层、228 结构勘测与测绘点）执行抢修、排查或协同任务时，应持有对应地点及有效时段的当次电子作业授权（《外勤电子派工单》）；经规定渠道确认的有效授权记录，可以作为核验依据。"
+comparable_value = ["current_work_authorization"]
+requirement_key = &"require_current_work_order"
+required_material_type = &"maintenance_work_order"
+applicability_key = &"current_work_authorization"
+
+[sub_resource type="Resource" id="Field1"]
+script = ExtResource("field")
+field_id = &"article_3"
+subject_type = &"system"
+subject_id = &"机电维护处（205 站调度室）"
+comparison_key = &"article_3"
+display_value = "第三条 内部频道口头改派限制\n\n突发故障期间，调度台可通过内部通讯频道下达临时口头改派，但口头改派仅限常规开放楼层及本处常驻工区（205、208）。\n\n涉及跨部门受限区域（如 228 结构勘测点）的临时支援，必须由调度台重发电子修订单或由目标楼层值守单位补录电子指令；对于无电子凭证且排班系统未同步的跨区口头改派声明，垂直交通操作员有权不予采信。"
+comparable_value = ["oral_assignment_limit"]
+
+[sub_resource type="Resource" id="article_1"]
+script = ExtResource("field")
+field_id = &"article_1"
+subject_type = &"system"
+subject_id = &"机电维护处（205 站调度室）"
+comparison_key = &"article_1"
+display_value = "第一条 岗位证与派工单分离原则\n\n本处核发的《机电维护处岗位证》仅证明持证人的长期雇佣关系与工种技术等级，不作为进入任何受限设备层、观测层或独立作业区的当次通行依据。"
+comparable_value = ["1"]
+
+[sub_resource type="Resource" id="article_4"]
+script = ExtResource("field")
+field_id = &"article_4"
+subject_type = &"system"
+subject_id = &"机电维护处（205 站调度室）"
+comparison_key = &"article_4"
+display_value = "第四条 耗材领用与任务变更核销\n\n外勤人员凭当次派工单在 205 材料库领用的密封件及标准耗材，如遇原任务取消或提前完工，须于当班结束前退库核销，严禁携料擅自前往非指定楼层作业。"
+comparable_value = ["4"]
+
+[resource]
+script = ExtResource("doc")
+document_id = &"ME-OP-04"
+owner_type = &"system"
+owner_id = &"机电维护处（205 站调度室）"
+material_type = &"system_reference"
+title = "机电维护处外勤与受限区域作业补充规程"
+original_text = "文件编号：ME-OP-04\n\n版本：V1.0\n\n签发机构：机电维护处（205 站调度室）\n\n第一条 岗位证与派工单分离原则\n\n本处核发的《机电维护处岗位证》仅证明持证人的长期雇佣关系与工种技术等级，不作为进入任何受限设备层、观测层或独立作业区的当次通行依据。\n\n第二条 电子作业授权要求\n\n本处外勤人员前往受限作业楼层（包括但不限于 206 主换热与风机站、212 隔火层、228 结构勘测与测绘点）执行抢修、排查或协同任务时，应持有对应地点及有效时段的当次电子作业授权（《外勤电子派工单》）；经规定渠道确认的有效授权记录，可以作为核验依据。\n\n第三条 内部频道口头改派限制\n\n突发故障期间，调度台可通过内部通讯频道下达临时口头改派，但口头改派仅限常规开放楼层及本处常驻工区（205、208）。\n\n涉及跨部门受限区域（如 228 结构勘测点）的临时支援，必须由调度台重发电子修订单或由目标楼层值守单位补录电子指令；对于无电子凭证且排班系统未同步的跨区口头改派声明，垂直交通操作员有权不予采信。\n\n第四条 耗材领用与任务变更核销\n\n外勤人员凭当次派工单在 205 材料库领用的密封件及标准耗材，如遇原任务取消或提前完工，须于当班结束前退库核销，严禁携料擅自前往非指定楼层作业。"
+source = SubResource("Source")
+fields = Array[ExtResource("field")]([
+SubResource("article_1"),
+SubResource("Field0"),
+SubResource("Field1"),
+SubResource("article_4")
+])

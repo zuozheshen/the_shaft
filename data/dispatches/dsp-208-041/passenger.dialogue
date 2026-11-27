@@ -1,0 +1,54 @@
+~ claim
+Passenger: 去228。测绘点报了风道压差异常，我过去检一下管路。
+=> END
+
+~ q1
+do submit_review_supplement("original_order_114")
+Passenger: 单子我传了，原本是去206。九点多频道里有人喊我去228，新单还没补。
+=> END
+
+~ q2a
+Passenger: 频道那会儿杂音大，我听见让去228补测压差，可谁喊的，我真没听清。
+=> END
+
+~ q2b
+do submit_review_supplement("original_order_114")
+Passenger: 原单是206，我传给你。九点多频道里喊我去228补测压差，谁喊的我没听清。
+=> END
+
+~ q3
+Passenger: 光凭频道里一句话，进不了228，这我知道。算了，没人改派，是我自己想去看风道数据。
+Passenger: 208宿舍这两天风压掉得厉害。231刚接进来，我想看看是不是把风量往那边调了。
+=> END
+
+~ q4
+Passenger: 我就是想看看记录，不会碰设备。你要不放心，把我送回208也行。
+=> END
+
+~ exit_228
+Passenger: 谢了，麻烦在这停一下，我检完管路很快出来。
+=> END
+
+~ exit_228_disclosed
+Passenger: 谢了。我就看一眼风道记录，不给你添麻烦。
+=> END
+
+~ exit_206
+Passenger: 行，既然到了206，我下去跟早班的人把事对一下。
+=> END
+
+~ exit_206_disclosed
+Passenger: 行，按规矩来。我先去206值守点待着，不难为你。
+=> END
+
+~ exit_208
+Passenger: 行吧，那我先回208宿舍歇着，今天不折腾了。
+=> END
+
+~ exit_205
+Passenger: 行，我回205站里找调度重新问问今天的安排。
+=> END
+
+~ refuse
+Passenger: 这地方跟我没关系，我不下。你关门吧，送我回208或者去205站。
+=> END
