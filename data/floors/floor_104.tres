@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"104"
+display_name = "一区能源与供料总阀"
+current_function = "主干能源及供料"
+current_area = "一区"
+administrative_access_conditions = "严控重地"
+current_status_note = "超出当前井道服务区段。"
+development_background = "老主干核心岗位区，向二区210输送基础能源及主干原料。"
+elevator_accessible = false
+elevator_block_reason = "超出当前井道服务区段。"

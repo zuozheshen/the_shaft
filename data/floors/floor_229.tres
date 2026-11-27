@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"229"
+display_name = "遗体处置与纪念层"
+current_function = "遗体处置、告别纪念"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（操作间禁止入内）"
+current_status_note = "请保持肃静，常规运行。"
+former_name = "二区安息室"
+development_background = "原二区安息室。遗体减容处理、小型告别间与墙面骨灰龛。"

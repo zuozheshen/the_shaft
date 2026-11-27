@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"207"
+display_name = "公用洗浴与洗衣层"
+current_function = "公用洗浴、烘洗"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "水汽较重，晚间客流密集。"
+former_name = "余热利用试点层"
+development_background = "原余热利用试点层。依托206余热，集中洗浴、烘干洗衣与生活服务。"

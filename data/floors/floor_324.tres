@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"324"
+display_name = "三区旧联廊居住层"
+current_function = "普通老旧住宅"
+current_area = "三区"
+administrative_access_conditions = "常规开放"
+current_status_note = "超出当前井道服务区段。"
+development_background = "三区设施老化、路径偏远的普通老旧住宅。"
+elevator_accessible = false
+elevator_block_reason = "超出当前井道服务区段。"

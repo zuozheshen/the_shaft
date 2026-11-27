@@ -17,7 +17,7 @@
 
 ## 核心与结构
 
-- 当前为重新设计流程准备的空舱基线：初始停靠 318，正式楼层仅 318、001（TEST 01）、002（TEST 02），输入完整编号自动查询，拨杆直接请求行驶。没有正式乘客、派单、对白或值班资源，不自动启动旧演示。
+- 当前为重新设计流程准备的空舱基线：初始停靠 318，输入完整编号自动查询楼层名称、功能、区域、准入和现状，拨杆直接请求行驶。没有正式乘客、派单、对白或值班资源，不自动启动旧演示。
 - `scenes/main/main_3d.tscn` 组合游戏运行层、三维操作舱和 RuntimeConnector3D。入口 UID 由 Godot 解析。
 - `scenes/runtime/game_runtime.tscn` / GameRuntime 持有唯一 DemoFlowManager；后者协调 ElevatorRuntimeState、DispatchLifecycle、ShiftRunner 和 UIHistoryState。
 - `scenes/elevator/elevator_cabin_3d.tscn` 提供固定视角/交互。CabinInterfaceRouter3D 暴露主、左、右三台；左台使用 3D 屏幕 SubViewport、三枚实体栏目键、独立未读灯和带轴向刻线的滚轮，屏幕不再直接接收触控输入；左/右台屏面统一使用深青底、浅色字和同组机身金属材质。主台使用实体监视器、麦克风底座摘录、CAM/门按钮、三灯与 CASE/PHASE 状态条；右台使用实体信息屏、独立 LCD、调阅档案键、4×3 键盘和执行拨杆。
@@ -30,7 +30,7 @@
 - 主台 #64 静态表面为米白与各级灰色，CAM未选中帽炭灰、安装框/麦杆近黑，原功能状态色保留。26 Mesh仅补UV/材质，7 GLB边界与槽数保持；1024/512/256微表面采用官方CC0 NormalGL/Roughness派生，项目色板、自制麦头网罩及1024 Atlas独立控制。Atlas仅少量应用于CRT散热/检修条（1处通风、2个固定螺丝、UNIT01）与11个既有固定铭牌，不增几何。铭牌保持原薄盒/Transform，共用外部Atlas材质，原Label3D路径/文本保留隐藏；CAM/OPEN/CLOSE外部状态材质按实例隔离。来源/许可/hash记录、确定性派生脚本与重建命令见资产规范；CASE/监控内容保持动态，实际阶段与验收状态以#64有效评论为准。
 - 标准手柄通过语义 Input Actions 复用固定转向与唯一业务动作；CabinInteractionController3D 依据当前台位热点的相机投影维护互斥的 3D 焦点。左台滚轮不进入 A 键焦点，只由鼠标滚轮或限速的右摇杆上下驱动。
 - `scenes/ui/` 下 ConsoleInterface、BuildingTerminalInterface、DestinationControlInterface 通过显式注入和流程命令访问业务。
-- ContentRegistry 从四个 Catalog 加载内容。Floor Catalog 只登记 318、001、002；Passenger、Dispatch、Shift Catalog 均为空。FloorDefinition 保存字符串 floor_id、display_name 和静态电梯停靠配置，顺序来自 Catalog。Dialogue Manager、适配器及人物/派单/值班 Resource 类型保留，等待后续明确设计。
+- ContentRegistry 从四个 Catalog 加载内容。Floor Catalog 登记 318、001、002 和[楼层数据库 V1.1](docs/development/demo-floor-catalog-v1-1.md)的 34 层。Passenger、Dispatch、Shift Catalog 均为空。FloorDefinition 保存三位字符串编号、当前档案、曾用名、历史背景和静态停靠配置，顺序来自 Catalog。Dialogue Manager、适配器及人物/派单/值班 Resource 类型保留，等待后续明确设计。
 - `scenes/presentation/monitor_test_stage_3d.tscn` 是正式主场景当前使用的监控摄影棚：可替换楼层切片、纸片乘客、双开门。MonitorCameraController3D 使用同一个世界和一台监控摄像机切换两个机位；MonitorPresentationCoordinator3D 协调门与乘客动作。
 - 楼层视觉由独立 FloorVisualProfile Resource 配置，位于 `data/presentation/floor_visuals/`。现有协调器在 setup 和实际到站时先应用楼层视觉，再同步乘客；移动中保持上一楼层。正式 Profile 与 fallback 由操作舱场景显式注入。
 - #76 的318已通过人工视觉验收并正式绑定 ART09 Darker R3：八平面、64 px/m、原127色、烘焙为主的Hybrid；正式源floor_318_art09_darker_r3.aseprite，批准Palette和receipt独立记录。Surface、具名遮罩与光照参数分离，通用baker供同结构楼层复用；R3售货机收边为资产专用步骤。原V2/V3及Surface/Lighting候选保留历史。共享动态编号仍深灰无描边贴墙，318位置/大小/颜色冻结；纹理保持白色×Profile tint、Nearest/Unshaded/Alpha Scissor .5，空纹理/reset恢复原材质。制作与正式发布命令见docs/development/floor-lighting-bake.md和docs/development/aseprite-floor-pipeline.md。

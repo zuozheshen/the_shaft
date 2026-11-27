@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"214"
+display_name = "二区综合集市"
+current_function = "生鲜日杂、旧物交易"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "人流密集，禁止大型货车滞留。"
+former_name = "物资调剂站"
+development_background = "原物资调剂站。生鲜、调味品、成衣改制、日杂与旧物交易。"

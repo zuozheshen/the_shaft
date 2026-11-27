@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"227"
+display_name = "压块与灰水回收站"
+current_function = "废物压块、灰水回收"
+current_area = "二区服务区"
+administrative_access_conditions = "受限（仅限环卫及持单清运）"
+current_status_note = "压块机持续运转，局部异味较重。"
+former_name = "二区环卫处理层"
+development_background = "原二区环卫处理层。厨余与包装压块、中水回用，与205存在物料往来。"

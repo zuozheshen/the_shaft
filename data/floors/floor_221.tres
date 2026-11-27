@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"221"
+display_name = "五号翻新居住层"
+current_function = "翻新住宅、老年照护"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "设施状况良好，常规运行。"
+former_name = "二区五号住宅"
+development_background = "原二区五号住宅。管网翻新住宅，多数有独立淋浴；附老年照护室及便利店。"

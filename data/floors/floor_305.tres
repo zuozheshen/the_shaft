@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"305"
+display_name = "跨区中心外科医院"
+current_function = "外科专诊与重症转诊"
+current_area = "三区"
+administrative_access_conditions = "常规开放（转诊需单据）"
+current_status_note = "超出当前井道服务区段。"
+development_background = "承接二区218无法处置的重症和专科转诊。"
+elevator_accessible = false
+elevator_block_reason = "超出当前井道服务区段。"

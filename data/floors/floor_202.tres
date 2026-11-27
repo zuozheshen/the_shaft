@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"202"
+display_name = "滤材暂存库"
+current_function = "滤材周转、外廊修理"
+current_area = "二区服务区"
+administrative_access_conditions = "部分受限（库区凭证，外廊开放）"
+current_status_note = "滤芯周转箱占道，进出注意避让。"
+former_name = "一号货场商廊"
+development_background = "原一号货场商廊。商铺迁空后改作水滤、风滤耗材库，外廊保留修理点。"

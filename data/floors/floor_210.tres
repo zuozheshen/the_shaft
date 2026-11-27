@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"210"
+display_name = "供料接收与质检口"
+current_function = "供料接收、批次抽检"
+current_area = "二区服务区"
+administrative_access_conditions = "受限（仅限质检与持单提货）"
+current_status_note = "今日06:00批次已完成抽检，待转运。"
+former_name = "二区一号供料站"
+development_background = "原二区一号供料站。封闭供料终端，基础食料及标准耗材接收和批次抽检。"

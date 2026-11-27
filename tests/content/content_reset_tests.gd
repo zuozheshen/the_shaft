@@ -1,13 +1,23 @@
 extends RefCounted
-## 正式空舱基线，不使用派单夹具；验证三层、旧内容移除与真实 UI 接线。
+## 无派单夹具的正式空舱基线，验证初始楼层、目录和真实右台接线。
 
 const MAIN := preload("res://scenes/main/main_3d.tscn")
+const RETIRED := ["209", "217", "225", "230"]
+const CROSS_ZONE := ["104", "115", "128", "305", "312", "324"]
+const SERVICE_LIMIT := "超出当前井道服务区段。"
 
 func run(t: Variant, tree: SceneTree) -> void:
 	var ids: Array[String] = []
 	for floor_data in ContentRegistry.get_all_floors():
 		ids.append(String(floor_data.floor_id))
-	t.assert_equal("空舱基线 / 正式楼层仅三层", ["318", "001", "002"], ids)
+	var demo_floors: Array[String] = []
+	for number in range(201, 233):
+		var id := str(number)
+		if id not in RETIRED:
+			demo_floors.append(id)
+	demo_floors.append_array(CROSS_ZONE)
+	t.assert_equal("空舱基线 / 3 个既有楼层和 V1.1 的 34 个登记楼层",
+		["318", "001", "002"] + demo_floors, ids)
 	t.assert_true("空舱基线 / 无正式乘客", ContentRegistry.get_all_passenger_definitions().is_empty())
 	t.assert_true("空舱基线 / 无正式派单", ContentRegistry.get_all_dispatch_definitions().is_empty())
 	t.assert_true("空舱基线 / 无正式值班", ContentRegistry.get_all_shift_definitions().is_empty())
@@ -38,10 +48,11 @@ func run(t: Variant, tree: SceneTree) -> void:
 	t.assert_true("空舱基线 / 开门", manager.request_open_cabin_door().succeeded)
 	t.assert_false("空舱基线 / 开门不运行", manager.request_travel_to_floor("001").succeeded)
 	t.assert_true("空舱基线 / 关门", manager.request_close_cabin_door().succeeded)
-	for id: String in ["001", "002", "318"]:
-		destination.clear_destination_input()
-		for digit in id:
-			destination.append_destination_digit(digit)
+	var right := main.find_child("右台展示绑定", true, false) as RightConsolePresentation3D
+	_check_demo_floor_queries(t, destination, right, demo_floors)
+
+	for id: String in ["001", "002", "206", "318"]:
+		_input_floor(destination, id)
 		t.assert_equal("空舱基线 / 自动查询保留编号 " + id, id, destination.get_destination_presentation().query_floor)
 		destination.request_submit_destination()
 		t.assert_true("空舱基线 / 已启动 " + id, manager.is_elevator_moving())
@@ -50,12 +61,65 @@ func run(t: Variant, tree: SceneTree) -> void:
 			await manager.elevator_movement_completed
 		t.assert_equal("空舱基线 / 实际抵达 " + id, id, manager.get_current_floor())
 		t.assert_equal("空舱基线 / 到站视觉 " + id, StringName(id), stage.get_current_floor_visual_id())
+		if id == "206":
+			var coordinator := main.find_child("监控表现协调器", true, false) as MonitorPresentationCoordinator3D
+			t.assert_equal("空舱基线 / 206 使用默认外观",
+				coordinator.fallback_floor_visual_profile.ambient_tint,
+				stage.get_current_floor_visual_profile().ambient_tint)
 	t.assert_false("空舱基线 / 旧楼层不再登记", ContentRegistry.has_floor("900"))
 	t.assert_false("空舱基线 / 未登记楼层拒绝", manager.request_travel_to_floor("900").succeeded)
-	var right := main.find_child("右台展示绑定", true, false) as RightConsolePresentation3D
 	var label := right.get_node_or_null(right.information_label_path) as Label
 	t.assert_true("空舱基线 / 实际右台摘要无旧关联评估",
 			label != null and "关联度" not in label.text and "稳定度" not in label.text)
 	t.assert_true("空舱基线 / 行驶音效组件保留", main.find_child("电梯运行音效", true, false) is ElevatorMovementAudio)
 	main.queue_free()
 	await tree.process_frame
+
+
+func _check_demo_floor_queries(t: Variant, destination: DestinationControlInterface,
+		right: RightConsolePresentation3D, demo_floors: Array[String]) -> void:
+	var viewport := right.get_node(right.information_viewport_path) as SubViewport
+	var title := right.get_node(right.information_label_path) as Label
+	var note_line := right.get_node(right.source_label_path) as Label
+	var function_line := viewport.get_node("功能行/值") as Label
+	var access_line := viewport.get_node("访问行/值") as Label
+	var stop_badge := viewport.get_node("停靠标记/值") as Label
+	var locked := {"231": "未验收联锁。", "232": "检修联锁。"}
+
+	for id in demo_floors:
+		_input_floor(destination, id)
+		var floor := ContentRegistry.get_floor(id)
+		var snapshot := destination.get_destination_presentation()
+		t.assert_equal("V1.1 / 空舱完整编号自动查询 " + id, "found", snapshot.query_status)
+		if floor == null:
+			continue
+		t.assert_true("V1.1 / 正式摘要接到实体屏 " + id,
+			title.text == id + " " + floor.display_name
+			and not floor.current_function.is_empty() and function_line.text == floor.current_function
+			and not floor.administrative_access_conditions.is_empty()
+			and access_line.text == floor.administrative_access_conditions
+			and not floor.current_status_note.is_empty() and floor.current_status_note in note_line.text)
+		var reason: String = SERVICE_LIMIT if id in CROSS_ZONE else locked.get(id, "")
+		t.assert_equal("V1.1 / 物理停靠标记 " + id,
+			"支持停靠" if reason.is_empty() else "不支持停靠", stop_badge.text)
+		if not reason.is_empty():
+			destination.request_submit_destination()
+			t.assert_equal("V1.1 / 执行拨杆反馈联锁原因 " + id, reason,
+				destination.get_destination_presentation().feedback)
+			t.assert_false("V1.1 / 联锁未启动行驶 " + id, destination.demo_flow_manager.is_elevator_moving())
+
+	for id: String in RETIRED:
+		_input_floor(destination, id)
+		t.assert_equal("V1.1 / 注销编号没有可查档案 " + id, "unknown",
+			destination.get_destination_presentation().query_status)
+		t.assert_equal("V1.1 / 注销编号查询反馈 " + id, "无有效楼层编码。", title.text)
+		destination.request_submit_destination()
+		t.assert_equal("V1.1 / 注销编号发车反馈 " + id, "无有效楼层编码。",
+			destination.get_destination_presentation().feedback)
+		t.assert_false("V1.1 / 注销编号未启动行驶 " + id, destination.demo_flow_manager.is_elevator_moving())
+
+
+func _input_floor(destination: DestinationControlInterface, id: String) -> void:
+	destination.clear_destination_input()
+	for digit in id:
+		destination.append_destination_digit(digit)

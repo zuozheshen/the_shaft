@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"213"
+display_name = "配给食堂与后勤调度层"
+current_function = "配给用餐、后勤调度"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（调度室内部凭证）"
+current_status_note = "用餐时段排队易外溢至井口。"
+former_name = "二区配给餐厅"
+development_background = "原二区配给餐厅。外段大食堂和主食加工，内翼为后勤调度室。"

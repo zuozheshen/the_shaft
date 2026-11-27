@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"115"
+display_name = "一区重型材料再加工厂"
+current_function = "废旧金属熔铸再加工"
+current_area = "一区"
+administrative_access_conditions = "受限作业区"
+current_status_note = "超出当前井道服务区段。"
+development_background = "承接227与205转出的废旧金属和机电件，负责熔铸与基础零件制造。"
+elevator_accessible = false
+elevator_block_reason = "超出当前井道服务区段。"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"201"
+display_name = "一号旧居住层"
+current_function = "长期居住、零散餐饮"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "局部照明偏暗，廊尾墙面轻微返潮。"
+former_name = "二区一号货运宿舍"
+development_background = "原二区一号货运宿舍。货运改线后人流衰减，长期住户为主，廊尾保留零散餐饮。"

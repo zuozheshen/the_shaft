@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"212"
+display_name = "隔火与应急避难层"
+current_function = "隔火、风道切断与避难"
+current_area = "二区服务区"
+administrative_access_conditions = "受限（非应急仅限安防/巡检）"
+current_status_note = "气密门例检正常，当前无应急启用。"
+former_name = "结构转换空层"
+development_background = "原结构转换空层。独立风道切断阀、隔火与临时隔离安置区。"

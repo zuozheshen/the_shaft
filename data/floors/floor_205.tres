@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"205"
+display_name = "机修与旧件翻新站"
+current_function = "标准件检测、机电翻新"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（重型加工间凭证）"
+current_status_note = "机械噪音较大，常规运行。"
+former_name = "机修材料仓"
+development_background = "原机修材料仓。标准件检测、电机泵阀翻新、民用机电修理。"

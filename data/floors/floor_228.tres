@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"228"
+display_name = "结构勘测与测绘点"
+current_function = "结构勘测、走廊测绘"
+current_area = "二区服务区"
+administrative_access_conditions = "受限（仅限勘测及持单公务）"
+current_status_note = "正在复核231区段风道数据。"
+former_name = "建筑维护观测室"
+development_background = "原建筑维护观测室。局部结构变动、走廊测绘及新增区段接口评估。"

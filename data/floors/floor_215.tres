@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"215"
+display_name = "换乘与货运编组厅"
+current_function = "区域客货换乘与编组"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（货运编组区凭证）"
+current_status_note = "全天高频运转，主广播持续播报。"
+former_name = "二区主井道枢纽"
+development_background = "原二区主井道枢纽。区域客货换乘中心，附生餐饮、短租和代办服务。"

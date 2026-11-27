@@ -254,6 +254,21 @@ func _floor_identity_document(definition: FloorDefinition) -> DocumentDefinition
 	var field := _identity_field(&"floor_id", &"floor", definition.floor_id, String(definition.floor_id))
 	field.value_type = "floor_id"
 	document.fields = [field, _identity_field(&"display_name", &"floor", definition.floor_id, definition.display_name)]
+	# 只保存已登记字段，旧楼层的身份档案仍可按原版本取得。
+	var archive_fields := {
+		&"current_function": definition.current_function,
+		&"current_area": definition.current_area,
+		&"administrative_access_conditions": definition.administrative_access_conditions,
+		&"current_status_note": definition.current_status_note,
+		&"elevator_block_reason": definition.elevator_block_reason,
+		&"former_name": definition.former_name,
+	}
+	for id_field: StringName in archive_fields:
+		var value: String = archive_fields[id_field]
+		if not value.is_empty():
+			document.fields.append(_identity_field(id_field, &"floor", definition.floor_id, value))
+	if not definition.development_background.is_empty():
+		document.original_text = "历史与开发背景\n%s" % definition.development_background
 	return document
 
 

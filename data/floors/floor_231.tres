@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"231"
+display_name = "外缘新增区段（暂编）"
+current_function = "通道接入、环控观测"
+current_area = "二区服务区"
+administrative_access_conditions = "暂未开放"
+current_status_note = "接入观测期，待环控验收后定名。"
+development_background = "原无正式功能，新接入空间。主通道已接入，风道未稳，分配未启动。"
+elevator_accessible = false
+elevator_block_reason = "未验收联锁。"

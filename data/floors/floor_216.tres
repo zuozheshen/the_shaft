@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"216"
+display_name = "文娱与放映层"
+current_function = "放映、文娱活动"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "晚间客流偏杂，偶有证件遗失报备。"
+former_name = "二区职工活动中心"
+development_background = "原二区职工活动中心。放映厅、台球、公共活动室与私人餐饮。"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"226"
+display_name = "七号高密度居住层"
+current_function = "高密度住宅、修补零售"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "二段排水管已报修，尚未排期。"
+former_name = "二区七号统建楼"
+development_background = "原二区七号统建楼。高密度住宅、修补铺与杂货点，管网老化。"

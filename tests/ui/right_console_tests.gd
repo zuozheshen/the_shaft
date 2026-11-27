@@ -5,6 +5,7 @@ const TestContent := preload("res://tests/fixtures/runtime/test_content.gd")
 
 const Archives := preload("res://tests/fixtures/runtime/test_right_lookup_documents.gd")
 const MAIN := preload("res://scenes/main/main_3d.tscn")
+const PREVIEW_FLOOR: FloorDefinition = preload("res://data/floors/floor_104.tres")
 
 
 func run(t: Variant, tree: SceneTree) -> void:
@@ -140,7 +141,7 @@ func run(t: Variant, tree: SceneTree) -> void:
 	interaction._execute_action(&"destination_verify")
 	t.assert_equal("右台 / 未知输入不得取得 A", 0, manager.get_acquired_documents(session).size())
 	t.assert_true("右台 / 未知地址与操作反馈同时显示",
-			"未知地址" in information.text and "完整楼层编号" in feedback.text
+			information.text == "无有效楼层编码。" and "完整楼层编号" in feedback.text
 			and not access_value.is_visible_in_tree() and source.text.is_empty())
 	interaction._execute_action(&"destination_backspace")
 	interaction._execute_action(&"destination_verify")
@@ -220,6 +221,21 @@ func run(t: Variant, tree: SceneTree) -> void:
 	t.assert_equal("右台 / 到站调阅取得 B", "right",
 		manager.get_acquired_document(session, {"document_id": "registry/floor/001", "version": 1}).get("route"))
 	t.assert_equal("右台 / 到站仍保留已取得旧版 A", receipt, manager.get_acquired_document(session, first_ref))
+	await _close_workspace(terminal, tree)
+
+	# 正式档案从原资源生成，用测试会话验证右台取得和 W 精确版本。
+	var registered_floors: Dictionary = ContentRegistry.get("_floors_by_id")
+	registered_floors[PREVIEW_FLOOR.floor_id] = PREVIEW_FLOOR
+	_input_floor(destination, String(PREVIEW_FLOOR.floor_id))
+	interaction._execute_action(&"destination_verify")
+	var preview_ref := {"document_id": "registry/floor/104", "version": 1}
+	var preview_receipt := manager.get_acquired_document(session, preview_ref)
+	t.assert_equal("右台 / 跨区档案取得登记版本", "right", preview_receipt.get("route"))
+	t.assert_true("右台 / 跨区档案完整交给 W", terminal.target_open
+		and PREVIEW_FLOOR.development_background in preview_receipt.get("document", {}).get("original_text", "")
+		and preview_receipt.get("document", {}).get("fields", {}).get("elevator_block_reason", {}).get("display_value")
+			== PREVIEW_FLOOR.elevator_block_reason)
+	registered_floors.erase(PREVIEW_FLOOR.floor_id)
 	await _close_workspace(terminal, tree)
 	await tree.create_timer(presentation.lever_forward_duration + presentation.lever_return_duration + 0.05).timeout
 	destination.clear_destination_input()

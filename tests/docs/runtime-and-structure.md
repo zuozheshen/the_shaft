@@ -47,9 +47,10 @@ godot.cmd --headless --path . --scene res://tests/project_check_runner.tscn -- -
 
 `content/content_reset_tests.gd` 使用未注入夹具的正式 main_3d，验证：
 
-- 正式楼层恰好为 318、001、002，人物/派单/值班 Catalog 为空。
+- 正式登记为 318、001、002 和 V1.1 的 34 个有效楼层，人物/派单/值班 Catalog 为空。
 - 正常空闲启动于318；没有自动派单、人物或假结算。
 - 真实三台接线、CAM、门控保护、地址验证、前导零和三层往返。
+- 新楼层可在空舱查询，4 个注销编号和 8 个物理联锁楼层拒绝发车。206 允许停靠并使用默认楼层外观。
 - 未登记楼层拒绝，楼层索引书及其视口已移除，运行音效组件保留。
 
 通用框架测试随后由 `fixtures/runtime/test_content.gd` 在内存临时注入无剧情数据，

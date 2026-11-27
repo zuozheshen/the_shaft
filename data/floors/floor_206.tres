@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"206"
+display_name = "主换热与风机站"
+current_function = "供热换热、主风道"
+current_area = "二区服务区"
+administrative_access_conditions = "受限（需当次作业授权）"
+current_status_note = "3号回水泵异响排查，局部维修管制。"
+former_name = "二区基础设备层"
+development_background = "原二区基础设备层。供热、换热与主风道枢纽。"

@@ -5,7 +5,7 @@ const TestContent := preload("res://tests/fixtures/runtime/test_content.gd")
 
 const STAGE := preload("res://scenes/presentation/monitor_test_stage_3d.tscn")
 const CABIN := preload("res://scenes/elevator/elevator_cabin_3d.tscn")
-const CATALOG := preload("res://data/catalogs/floor_catalog.tres")
+const DEDICATED_FLOORS: Array[StringName] = [&"318", &"001", &"002"]
 var SHIFT = TestContent.shift()
 
 
@@ -19,7 +19,7 @@ func run(r: Variant, tree: SceneTree) -> void:
 
 
 func configured_coordinator() -> MonitorPresentationCoordinator3D:
-	# 通用时序测试注入无剧情楼层，正式三层配置另由 _test_scene_configuration 核对。
+	# 通用时序测试注入无剧情楼层。既有专属 Profile 由 _test_scene_configuration 核对。
 	var cabin := CABIN.instantiate()
 	var coordinator := cabin.get_node("监控表现协调器") as MonitorPresentationCoordinator3D
 	coordinator.floor_visual_profiles = TestContent.floor_profiles()
@@ -41,9 +41,9 @@ func _test_scene_configuration(r: Variant) -> void:
 				r.assert_equal("318 / 正式独立 Profile 路径",
 						"res://data/presentation/floor_visuals/floor_318_visual.tres",
 						profile.resource_path)
-	r.assert_equal("楼层配置 / 数量与真实 Catalog 一致", CATALOG.floors.size(), ids.size())
-	for floor_data in CATALOG.floors:
-		r.assert_true("楼层配置 / 覆盖 " + String(floor_data.floor_id), floor_data.floor_id in ids)
+	r.assert_equal("楼层配置 / 专属 Profile 数量", DEDICATED_FLOORS.size(), ids.size())
+	for floor_id: StringName in DEDICATED_FLOORS:
+		r.assert_true("楼层配置 / 覆盖 " + String(floor_id), floor_id in ids)
 	r.assert_true("楼层配置 / 已配置 fallback", coordinator.fallback_floor_visual_profile != null)
 	var stage := cabin.find_child("监控测试摄影棚", true, false) as MonitorStageController3D
 	var floor_light := stage.get_node(stage.floor_light_path) as Light3D
@@ -210,23 +210,22 @@ func _test_arrival_and_fallback(r: Variant, tree: SceneTree) -> void:
 	r.assert_true("到站时序 / 显示乘客的同步信号内楼层已生效", ordering.seen and ordering.correct)
 	r.assert_equal("到站时序 / 实际抵达才切换", &"612", stage.get_current_floor_visual_id())
 
-	# 遍历真实 Catalog 的合法移动，验证每一个正式映射，而不直接调用私有查找表。
-	for floor_data in CATALOG.floors:
-		var travel := manager.request_travel_to_floor(String(floor_data.floor_id))
+	# 真实移动验证专属 Profile 映射。新增楼层的 fallback 由正式空舱测试覆盖。
+	for floor_id: StringName in DEDICATED_FLOORS:
+		var travel := manager.request_travel_to_floor(String(floor_id))
 		coordinator._on_presentation_effects_requested(travel.get_effects())
 		if manager.is_elevator_moving():
 			await manager.elevator_movement_completed
-		r.assert_equal("楼层映射 / 实际抵达 " + String(floor_data.floor_id),
-				floor_data.floor_id, stage.get_current_floor_visual_id())
+		r.assert_equal("楼层映射 / 实际抵达 " + String(floor_id),
+				floor_id, stage.get_current_floor_visual_id())
 		var expected: FloorVisualProfile
 		for profile in original_profiles:
-			if profile.floor_id == floor_data.floor_id:
+			if profile.floor_id == floor_id:
 				expected = profile
-		r.assert_equal("楼层映射 / 使用正式资源 " + String(floor_data.floor_id),
+		r.assert_equal("楼层映射 / 使用正式资源 " + String(floor_id),
 				expected, stage.get_current_floor_visual_profile())
-		r.assert_equal("楼层映射 / 动态编号 " + String(floor_data.floor_id),
-				String(floor_data.floor_id),
-				(stage.get_node(stage.floor_label_path) as Label3D).text)
+		r.assert_equal("楼层映射 / 动态编号 " + String(floor_id),
+				String(floor_id), (stage.get_node(stage.floor_label_path) as Label3D).text)
 
 	# 删除一个已注册业务楼层的表现配置，业务仍可正常完成移动。
 	for profile in original_profiles:

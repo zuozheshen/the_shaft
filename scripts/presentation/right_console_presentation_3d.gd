@@ -174,6 +174,9 @@ func _on_destination_presentation_changed(snapshot: Dictionary) -> void:
 	match String(snapshot.query_status):
 		"found":
 			_information_label.text = snapshot.query_floor
+			var floor_name: String = snapshot.query_name
+			if floor_name not in ["未记录", snapshot.query_floor]:
+				_information_label.text += " " + floor_name
 			(_stop_badge.get_node("值") as Label).text = snapshot.elevator_stop
 			var origin := str(snapshot.source).strip_edges()
 			var version: String = snapshot.source_version
@@ -182,10 +185,13 @@ func _on_destination_presentation_changed(snapshot: Dictionary) -> void:
 			var updated: String = snapshot.updated_at
 			_source_label.text = " · ".join(PackedStringArray([origin, updated])) \
 					if not origin.is_empty() and not updated.is_empty() else origin + updated
+			var note: String = snapshot.current_status_note
+			if note != "未记录":
+				_source_label.text = "现状 %s  ·  %s" % [note, _source_label.text]
 		"prefix":
 			_information_label.text = "输入中"
 		"unknown":
-			_information_label.text = "未知地址"
+			_information_label.text = "无有效楼层编码。"
 		"ambiguous", "invalid":
 			_information_label.text = "档案配置需核对"
 		_:

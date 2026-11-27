@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"204"
+display_name = "二号居住层"
+current_function = "家庭居住、公厨托管"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "常规运行，早晚推车较多。"
+former_name = "二区二号职工楼"
+development_background = "原二区二号职工楼。家庭居住区，公用厨房及幼儿托管点。"

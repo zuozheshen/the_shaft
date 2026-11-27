@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"222"
+display_name = "空间事务与调解处"
+current_function = "户籍、使用权与调解"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（档案库凭证）"
+current_status_note = "窗口排队较长，近期渗水申诉增多。"
+former_name = "二区房管户籍站"
+development_background = "原二区房管户籍站。户籍、补证、门牌、使用权过户及管网纠纷。"

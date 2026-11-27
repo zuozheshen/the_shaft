@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"203"
+display_name = "旧货运接驳台"
+current_function = "大件暂存、零散搬运"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "旧卷闸门异响，夜间减半照明。"
+former_name = "二区副货运站"
+development_background = "原二区副货运站。主线改道后半闲置，现用于大件物资暂存与零散搬运。"

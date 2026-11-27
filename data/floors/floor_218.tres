@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"218"
+display_name = "二区综合诊所"
+current_function = "门诊、外伤与观察"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（隔离室严禁入内）"
+current_status_note = "呼吸科候诊较多，药库待补给。"
+former_name = "二区卫生站"
+development_background = "原二区卫生站。门诊、外伤、基础产科、传染病观察与药房。"

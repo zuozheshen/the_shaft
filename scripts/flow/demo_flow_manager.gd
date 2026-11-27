@@ -696,7 +696,7 @@ func request_travel_to_floor(floor_id: String) -> FlowCommandResultScript:
 	if definition == null:
 		return FlowCommandResultScript.failure(
 			&"UNKNOWN_FLOOR",
-			"无法前往：楼层 %s 不在当前楼层数据库中。" % normalized_floor_id,
+			"无有效楼层编码。",
 			previous_phase,
 			previous_phase,
 			normalized_floor_id

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"211"
+display_name = "冷链与日用中转仓"
+current_function = "低温分装、补货配给"
+current_area = "二区服务区"
+administrative_access_conditions = "受限（仅限后勤及维护持单）"
+current_status_note = "卸货区地坪结霜，推车需减速。"
+former_name = "干货总库"
+development_background = "原干货总库。承接210原料，负责低温分装、食堂配给及商铺补货。"

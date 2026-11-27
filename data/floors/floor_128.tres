@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"128"
+display_name = "旧一区停用货道"
+current_function = "停用货道与空仓"
+current_area = "一区"
+administrative_access_conditions = "已停用"
+current_status_note = "超出当前井道服务区段。"
+development_background = "老旧主干货运廊道与空置仓库。"
+elevator_accessible = false
+elevator_block_reason = "超出当前井道服务区段。"

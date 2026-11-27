@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"208"
+display_name = "倒班技工宿舍"
+current_function = "技工住宿、工具交换"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放"
+current_status_note = "常规运行，倒班人员进出频繁。"
+former_name = "设备区待班楼"
+development_background = "原设备区待班楼。205、206技工与学徒宿舍，设二手工具和零件交换点。"

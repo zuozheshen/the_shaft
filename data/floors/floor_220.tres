@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FloorDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/definitions/floor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+floor_id = &"220"
+display_name = "基础学堂与职业工校"
+current_function = "基础教育、职业培训"
+current_area = "二区服务区"
+administrative_access_conditions = "常规开放（教学时段外来登记）"
+current_status_note = "放学时段接送人员集中。"
+former_name = "青年技工夜校"
+development_background = "原青年技工夜校。基础教育、机电、护理、食品加工、文书培训与托育。"
