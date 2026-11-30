@@ -17,8 +17,10 @@
 [ext_resource type="Script" uid="uid://bf4fhxjlwlla6" path="res://scripts/presentation/floor_visual_profile.gd" id="50_floor_type"]
 [ext_resource type="Script" uid="uid://cjs2vtxivfkth" path="res://scripts/presentation/main_console_presentation_3d.gd" id="52_presentation"]
 [ext_resource type="Script" uid="uid://u2qihnbwl7la" path="res://scripts/presentation/right_console_presentation_3d.gd" id="53_right_presentation"]
-[ext_resource type="AudioStream" uid="uid://bihhlixiv37ax" path="res://assets/audio/sfx/cabin/ambience.mp3" id="cabin_ambience"]
-[ext_resource type="AudioStream" uid="uid://ce47x48y632vm" path="res://assets/audio/sfx/cabin/chair_1.wav" id="chair_turn_1"]
+[ext_resource type="AudioStream" uid="uid://q8tpc501xw6y" path="res://assets/audio/sfx/cabin/A_heavy_vintage_indu_#1-1796016857268.wav" id="chair_turn_1"]
+[ext_resource type="AudioStream" uid="uid://bef0o2x2opy5b" path="res://assets/audio/sfx/cabin/A_heavy_vintage_indu_#2-1796016886058.wav" id="chair_turn_2"]
+[ext_resource type="AudioStream" uid="uid://jscjmauj42py" path="res://assets/audio/sfx/cabin/A_heavy_vintage_indu_#3-1796016886059.wav" id="chair_turn_3"]
+[ext_resource type="AudioStream" uid="uid://r3llr8p1fvls" path="res://assets/audio/sfx/cabin/A_heavy_vintage_indu_#4-1796016886060.wav" id="chair_turn_4"]
 [ext_resource type="AudioStream" uid="uid://dgwdpfq4c01pt" path="res://assets/audio/sfx/cabin/left_click_1.wav" id="left_click_1"]
 [ext_resource type="AudioStream" uid="uid://dxbleokuoqb4e" path="res://assets/audio/sfx/cabin/left_click_2.wav" id="left_click_2"]
 [ext_resource type="AudioStream" uid="uid://cajcfqv1vftk5" path="res://assets/audio/sfx/cabin/left_click_3.wav" id="left_click_3"]
@@ -203,7 +205,6 @@ texture_filter = 0
 size = Vector2(1.024, 0.128)
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_left_scroll"]
-playback_mode = 1
 streams_count = 4
 stream_0/stream = ExtResource("left_click_1")
 stream_1/stream = ExtResource("left_click_2")
@@ -344,18 +345,23 @@ emission = Color(0.22, 1, 0.4, 1)
 emission_energy_multiplier = 0.65
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_main_click"]
-playback_mode = 1
 streams_count = 3
 stream_0/stream = ExtResource("main_click_1")
 stream_1/stream = ExtResource("main_click_2")
 stream_2/stream = ExtResource("main_click_3")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_right_keypad"]
-playback_mode = 1
 streams_count = 3
 stream_0/stream = ExtResource("right_numbers_1")
 stream_1/stream = ExtResource("right_numbers_2")
 stream_2/stream = ExtResource("right_numbers_3")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_chair_turn"]
+streams_count = 4
+stream_0/stream = ExtResource("chair_turn_1")
+stream_1/stream = ExtResource("chair_turn_2")
+stream_2/stream = ExtResource("chair_turn_3")
+stream_3/stream = ExtResource("chair_turn_4")
 
 [sub_resource type="StandardMaterial3D" id="LeftRetrievalPlateMaterial"]
 albedo_color = Color(0.76471, 0.75294, 0.72157, 1)
@@ -1925,13 +1931,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
 [node name="椅子转向音效" type="AudioStreamPlayer" parent="玩家视角" unique_id=1624811869]
 bus = &"SFX"
-stream = ExtResource("chair_turn_1")
-
-[node name="舱内环境音" type="AudioStreamPlayer" parent="玩家视角" unique_id=721005831]
-process_mode = 3
-bus = &"SFX"
-stream = ExtResource("cabin_ambience")
-autoplay = true
+stream = SubResource("AudioStreamRandomizer_chair_turn")
 
 [node name="电梯运行音效" type="AudioStreamPlayer" parent="玩家视角"]
 bus = &"SFX"

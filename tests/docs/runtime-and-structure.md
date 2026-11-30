@@ -71,8 +71,8 @@ godot.cmd --headless --path . --scene res://tests/project_check_runner.tscn -- -
 正式入口 smoke 可用 `-Check Smoke` 局部验证。
 
 `run_main_smoke.gd` 在Autoload注册后读取project.godot当前配置入口并实例化，
-将它设为current_scene，运行120帧以完成ready/延迟注入，确认环境MP3确实播放、
-根窗口接线到RuntimeConnector3D.request_quit，再连续发送两次close_requested。
+将它设为current_scene，运行120帧以完成ready/延迟注入，检查根窗口接线到
+RuntimeConnector3D.request_quit，主动起播电梯运行音效，再连续发送两次close_requested。
 成功要求退出码 0、完整日志无错误，并依次出现 `MAIN SMOKE READY` 和 `AUDIO SHUTDOWN COMPLETE`。
 
 正常关闭暂停业务以阻止新播放，停止2D/3D音频，使用WeakRef等待播放实例实际释放，
@@ -83,7 +83,7 @@ AudioShutdown仅是无Autoload的释放辅助脚本，不拥有业务状态。
 不把此修复说成引擎本身已修复。当前smoke验收的是正式入口的正常退出路径。
 Editor Stop/强制结束进程也不保证经过应用的关闭回调。
 
-`runtime/audio_shutdown_tests.gd`覆盖MP3、2D/3D WAV、真实销毁、强引用超时和已移除节点。
+`runtime/audio_shutdown_tests.gd`覆盖普通、2D 和 3D WAV 播放器，以及播放实例销毁、强引用超时和已移除节点。
 flow runner在node_removed只记录弱引用，避免在退出树过程中重入stop；
 原生PREDELETE负责停止已移除播放器，退出测试进程前统一等待这些实例释放。
 专项定向诊断命令

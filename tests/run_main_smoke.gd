@@ -22,14 +22,19 @@ func _run() -> void:
 	if connector == null or auto_accept_quit or not root.close_requested.is_connected(Callable(connector, &"request_quit")):
 		_fail("正式入口未接入正常退出收尾。")
 		return
-	var ambience := main.find_child("舱内环境音", true, false) as AudioStreamPlayer
-	if ambience == null or not ambience.has_stream_playback():
-		_fail("循环MP3没有播放，不能验证播放中退出。")
+	var movement_audio := main.find_child("电梯运行音效", true, false) as AudioStreamPlayer
+	if movement_audio == null:
+		_fail("找不到电梯运行音效播放器。")
+		return
+	# 测试宿主主动起播，覆盖音效播放期间关闭正式入口。
+	movement_audio.play()
+	if not movement_audio.has_stream_playback():
+		_fail("电梯运行音效没有播放，不能验证播放中退出。")
 		return
 	# 反例用于确认超时会返回非零退出码；只存在于测试宿主，不进入正式游戏。
 	if "--retain-audio-playback" in OS.get_cmdline_user_args():
-		_held_playback = ambience.get_stream_playback()
-	print("MAIN SMOKE READY | entry=", entry, " | ambience_playing=true")
+		_held_playback = movement_audio.get_stream_playback()
+	print("MAIN SMOKE READY | entry=", entry, " | movement_audio_playing=true")
 	# 正常窗口关闭路径与重复请求均走正式代码；清理超时由运行层返回失败。
 	root.close_requested.emit()
 	root.close_requested.emit()
