@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/visuals/cabin_wall_panels_v2_visual.tscn" id="wall_panels_v2"]
 
+[ext_resource type="Material" path="res://assets/art/materials/cabin_wall_panels_v2/rear_02_photo.tres" id="rear_02_photo"]
+
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/wall.tres" id="wall"]
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/trim.tres" id="trim"]
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/joint.tres" id="joint"]
@@ -9,6 +11,10 @@
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/steel.tres" id="steel"]
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/record.tres" id="record"]
 [ext_resource type="ArrayMesh" path="res://assets/art/materials/elevator_cabin_v3/ceiling_hatch_bevel.tres" id="ceiling_hatch_bevel"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_rear_02_face"]
+size = Vector2(1.478, 2.394)
+material = ExtResource("rear_02_photo")
 
 [sub_resource type="QuadMesh" id="mesh_1"]
 size = Vector2(3.38, 2.4)
@@ -249,69 +255,88 @@ rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_15")
 
+[node name="后壁中央板摄影样板" type="MeshInstance3D" parent="后壁"]
+visible = false
+position = Vector3(-0.35, 1.265, -0.0022)
+layers = 1
+cast_shadow = 0
+mesh = SubResource("QuadMesh_rear_02_face")
+
 [node name="检修门安装薄框" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.57, 1.48, 0.01)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_16")
 
 [node name="检修门盖板" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.57, 1.48, 0.024)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = ExtResource("hatch_bevel")
 
 [node name="检修固定件0" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.9199999999999999, 1.04, 0.034)
 rotation = Vector3(1.570796327, 0, 0)
 mesh = SubResource("bolt")
 
 [node name="检修固定件1" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.21999999999999997, 1.04, 0.034)
 rotation = Vector3(1.570796327, 0, 0)
 mesh = SubResource("bolt")
 
 [node name="检修固定件2" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.9199999999999999, 1.92, 0.034)
 rotation = Vector3(1.570796327, 0, 0)
 mesh = SubResource("bolt")
 
 [node name="检修固定件3" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.21999999999999997, 1.92, 0.034)
 rotation = Vector3(1.570796327, 0, 0)
 mesh = SubResource("bolt")
 
 [node name="把手座1.535" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.84, 1.535, 0.037)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_17")
 
 [node name="把手座1.415" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.84, 1.415, 0.037)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_18")
 
 [node name="检修折手" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(-0.84, 1.475, 0.054)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_19")
 
 [node name="点检记录夹板" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(0.76, 1.79, 0.019)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_20")
 
 [node name="点检记录" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(0.76, 1.79, 0.028)
 rotation = Vector3(0, 0, 0)
 layers = 1
 mesh = SubResource("mesh_21")
 
 [node name="记录夹" type="MeshInstance3D" parent="后壁"]
+visible = false
 position = Vector3(0.76, 2.04, 0.033)
 rotation = Vector3(0, 0, 0)
 layers = 1

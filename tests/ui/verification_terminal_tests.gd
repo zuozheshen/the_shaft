@@ -65,7 +65,7 @@ func run(t: Variant, tree: SceneTree) -> void:
 
 	# B开始收起时按住A，持续输入不能命中先前CAM焦点。
 	interaction._switch_to_gamepad_mode()
-	var old_focus := _hotspot(interaction, &"select_camera_02")
+	var old_focus := _hotspot(interaction, &"toggle_camera")
 	interaction._set_hovered_hotspot(old_focus)
 	var cam_before := console.get_current_camera_index()
 	_key(viewport, KEY_W)

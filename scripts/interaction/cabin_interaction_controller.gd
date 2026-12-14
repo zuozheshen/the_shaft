@@ -4,8 +4,7 @@ extends Node
 
 const EXCERPT_ACTION: StringName = &"excerpt_current_call"
 const OPEN_DOOR_ACTION: StringName = &"open_door"
-const CAM_01_ACTION: StringName = &"select_camera_01"
-const CAM_02_ACTION: StringName = &"select_camera_02"
+const CAM_TOGGLE_ACTION: StringName = &"toggle_camera"
 const CLOSE_DOOR_ACTION: StringName = &"close_door"
 const LEFT_SYSTEM_LOG_ACTION: StringName = &"left_system_log"
 const LEFT_PASSENGER_RECORD_ACTION: StringName = &"left_passenger_record"
@@ -519,9 +518,9 @@ func _execute_action(action_id: StringName, from_mouse: bool = false) -> void:
 		OPEN_DOOR_ACTION:
 			if _console_interface != null:
 				_console_interface.request_open_door()
-		CAM_01_ACTION, CAM_02_ACTION:
+		CAM_TOGGLE_ACTION:
 			if _console_interface != null:
-				_console_interface.request_select_camera(0 if action_id == CAM_01_ACTION else 1)
+				_console_interface.request_toggle_camera()
 		CLOSE_DOOR_ACTION:
 			if _console_interface != null:
 				_console_interface.request_close_door()

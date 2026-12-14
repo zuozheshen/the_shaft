@@ -108,6 +108,11 @@ func set_embedded_3d_mode(is_enabled: bool) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+func request_toggle_camera() -> void:
+	# 实体旋钮每次确认换到另一个固定机位。
+	request_select_camera(1 - current_camera_index)
+
+
 func request_select_camera(camera_index: int) -> void:
 	if camera_index in [0, 1]:
 		_select_camera(camera_index)

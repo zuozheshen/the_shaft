@@ -1,7 +1,27 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/art/models/right_route_terminal_shell.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://assets/art/models/art107_right_terminal_final_atlas.glb" id="1_housing"]
+[ext_resource type="Material" path="res://assets/art/materials/right_route_terminal_v1/housing_paint.tres" id="2_paint"]
 
 [node name="路线终端外壳" type="Node3D"]
 
-[node name="Blender模型" parent="." instance=ExtResource("1_model")]
+[node name="右台新机柜" parent="." instance=ExtResource("1_housing")]
+
+[node name="Display unit · deep drawn steel shell · Game" parent="右台新机柜" index="4"]
+surface_material_override/1 = ExtResource("2_paint")
+surface_material_override/2 = ExtResource("2_paint")
+surface_material_override/3 = ExtResource("2_paint")
+
+[node name="Display unit · rear bulkhead · Game" parent="右台新机柜" index="5"]
+surface_material_override/0 = ExtResource("2_paint")
+
+[node name="Operator cabinet · single folded enclosure · Game" parent="右台新机柜" index="19"]
+surface_material_override/0 = ExtResource("2_paint")
+surface_material_override/2 = ExtResource("2_paint")
+surface_material_override/3 = ExtResource("2_paint")
+surface_material_override/4 = ExtResource("2_paint")
+
+[node name="Readout and archive · mounting rail · Game" parent="右台新机柜" index="20"]
+surface_material_override/1 = ExtResource("2_paint")
+
+[editable path="右台新机柜"]

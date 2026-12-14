@@ -38,13 +38,12 @@
 [ext_resource type="Script" path="res://scripts/presentation/passenger_visual_profile.gd" id="liang_profile_type"]
 [ext_resource type="Resource" path="res://data/presentation/passenger_visuals/p-02-114809.tres" id="liang_profile"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/main_console_shell_visual.tscn" id="62_main_shell"]
+[ext_resource type="PackedScene" path="res://assets/art/models/main_console_photographic_deck_2048.glb" id="110_main_photo"]
+[ext_resource type="Material" path="res://assets/art/materials/main_console_v2/deck_diffuse_2048.tres" id="110_deck_filter"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/indicator_lamp_visual.tscn" id="63_lamp"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/button_large_visual.tscn" id="63_large"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/desk_microphone_visual.tscn" id="63_microphone"]
-[ext_resource type="PackedScene" path="res://scenes/visuals/button_square_visual.tscn" id="63_square"]
 [ext_resource type="ArrayMesh" path="res://assets/art/materials/main_console_v2/nameplate_camera_group.tres" id="64_nameplate_camera_group"]
-[ext_resource type="ArrayMesh" path="res://assets/art/materials/main_console_v2/nameplate_cam_01.tres" id="64_nameplate_cam_01"]
-[ext_resource type="ArrayMesh" path="res://assets/art/materials/main_console_v2/nameplate_cam_02.tres" id="64_nameplate_cam_02"]
 [ext_resource type="ArrayMesh" path="res://assets/art/materials/main_console_v2/nameplate_close.tres" id="64_nameplate_close"]
 [ext_resource type="ArrayMesh" path="res://assets/art/materials/main_console_v2/nameplate_comm.tres" id="64_nameplate_comm"]
 [ext_resource type="ArrayMesh" path="res://assets/art/materials/main_console_v2/nameplate_door.tres" id="64_nameplate_door"]
@@ -60,6 +59,9 @@
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/floor.tres" id="66_floor"]
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v1/trim_rubber.tres" id="66_trim"]
 [ext_resource type="Material" path="res://assets/art/materials/elevator_cabin_v3/joint.tres" id="66_wall"]
+[ext_resource type="Texture2D" path="res://assets/art/textures/elevator_cabin_v3/right_wall_maintenance_label_residue.png" id="right_wall_label_residue"]
+[ext_resource type="Texture2D" path="res://assets/art/textures/elevator_cabin_v3/right_wall_vent_grille_v1.png" id="right_wall_vent_grille_v1"]
+[ext_resource type="Texture2D" path="res://assets/art/textures/elevator_cabin_v3/right_wall_electrical_hazard.png" id="right_wall_electrical_hazard"]
 [ext_resource type="Environment" path="res://assets/art/lighting/normal_cabin_environment.tres" id="68_environment"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/left_archive_key_visual.tscn" id="69_left_key"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/left_archive_scroll_visual.tscn" id="69_left_scroll"]
@@ -68,7 +70,8 @@
 [ext_resource type="PackedScene" path="res://scenes/visuals/right_route_key_cap_visual.tscn" id="71_key"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/right_route_terminal_shell_visual.tscn" id="71_shell"]
 [ext_resource type="PackedScene" path="res://scenes/visuals/right_route_verify_cap_visual.tscn" id="71_verify"]
-[ext_resource type="Environment" path="res://assets/art/lighting/atmosphere_cabin_experiment.tres" id="72_atmosphere_env"]
+[ext_resource type="Environment" path="res://assets/art/lighting/work_cabin_lighting_v2.tres" id="72_work_cabin_env"]
+[ext_resource type="PackedScene" path="res://scenes/visuals/cabin_centered_lighting.tscn" id="art108_centered"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/verification_terminal_3d.tscn" id="verification_terminal"]
 
@@ -76,6 +79,24 @@
 [ext_resource type="Script" path="res://scripts/presentation/console_button_visual_3d.gd" id="excerpt_visual"]
 
 [ext_resource type="PackedScene" path="res://scenes/visuals/cabin_ceiling_panels.tscn" id="104_ceiling_panels"]
+
+[sub_resource type="BoxShape3D" id="110_camera_selector_shape"]
+size = Vector3(0.13, 0.04, 0.118)
+
+[sub_resource type="Shader" id="110_control_hover_shader"]
+code = "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never;
+
+void fragment() {
+	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float rim = pow(1.0 - facing, 1.4);
+	ALBEDO = vec3(0.32, 0.72, 0.58);
+	ALPHA = 0.10 + 0.34 * rim;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="110_control_hover"]
+shader = SubResource("110_control_hover_shader")
 
 [sub_resource type="BoxMesh" id="66_floor_trim"]
 material = ExtResource("66_trim")
@@ -93,45 +114,11 @@ size = Vector3(0.27, 0.004, 0.182)
 [sub_resource type="BoxShape3D" id="BoxShape3D_microphone"]
 size = Vector3(0.4, 0.04, 0.34)
 
-[sub_resource type="BoxMesh" id="BoxMesh_6f8o3"]
-material = SubResource("52_hover")
-size = Vector3(0.256, 0.004, 0.246)
-
-[sub_resource type="BoxMesh" id="BoxMesh_efn7a"]
-material = SubResource("52_hover")
-size = Vector3(0.256, 0.004, 0.246)
-
-[sub_resource type="BoxMesh" id="52_cam01_hover"]
-resource_local_to_scene = true
-material = SubResource("52_hover")
-size = Vector3(0.176, 0.004, 0.176)
-
-[sub_resource type="BoxShape3D" id="52_cam01_shape"]
-size = Vector3(0.22, 0.07, 0.22)
+[sub_resource type="BoxShape3D" id="110_door_shape"]
+size = Vector3(0.124, 0.038, 0.124)
 
 [sub_resource type="BoxShape3D" id="95_excerpt_shape"]
-size = Vector3(0.145, 0.014, 0.056)
-
-[sub_resource type="BoxMesh" id="ExcerptEdgeWide"]
-material = SubResource("52_hover")
-size = Vector3(0.144, 0.002, 0.0025)
-
-[sub_resource type="BoxMesh" id="ExcerptEdgeShort"]
-material = SubResource("52_hover")
-size = Vector3(0.0025, 0.002, 0.052)
-
-[sub_resource type="StandardMaterial3D" id="52_cam02_hover_material"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.25, 0.7, 0.58, 1)
-
-[sub_resource type="BoxMesh" id="52_cam02_hover"]
-resource_local_to_scene = true
-material = SubResource("52_cam02_hover_material")
-size = Vector3(0.176, 0.004, 0.176)
-
-[sub_resource type="BoxShape3D" id="52_cam02_shape"]
-size = Vector3(0.22, 0.07, 0.22)
+size = Vector3(0.077, 0.024, 0.055)
 
 [sub_resource type="StandardMaterial3D" id="52_comm"]
 resource_local_to_scene = true
@@ -291,32 +278,25 @@ albedo_color = Color(0.35, 0.9, 0.72, 0.42)
 
 [sub_resource type="BoxMesh" id="53_verify_hover_mesh"]
 material = SubResource("53_hover")
-size = Vector3(0.005, 0.175, 0.4)
+size = Vector3(0.002, 0.142, 0.34)
 
 [sub_resource type="BoxShape3D" id="53_key_shape"]
 size = Vector3(0.1, 0.176667, 0.243333)
 
 [sub_resource type="BoxMesh" id="53_hover_mesh"]
 material = SubResource("53_hover")
-size = Vector3(0.005, 0.176667, 0.246667)
+size = Vector3(0.002, 0.138, 0.205)
 
 [sub_resource type="BoxShape3D" id="53_lever_shape"]
-size = Vector3(0.69, 0.3, 0.29)
+size = Vector3(0.202, 0.342, 0.25)
 
-[sub_resource type="SphereMesh" id="71_lever_hover"]
+[sub_resource type="CylinderMesh" id="71_lever_hover"]
 material = SubResource("53_hover")
-radius = 0.09655
-height = 0.1931
-radial_segments = 16
-rings = 8
-
-[sub_resource type="Gradient" id="72_structure_slit_gradient"]
-offsets = PackedFloat32Array(0, 0.465, 0.49, 0.51, 0.535, 1)
-colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1)
-
-[sub_resource type="GradientTexture2D" id="72_structure_slit"]
-gradient = SubResource("72_structure_slit_gradient")
-width = 256
+top_radius = 0.054
+bottom_radius = 0.054
+height = 0.225
+radial_segments = 10
+rings = 1
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_riqys"]
 render_priority = 0
@@ -436,6 +416,38 @@ mesh = SubResource("66_floor_trim")
 
 [node name="四壁与天花装配" parent="灰盒环境/装配结构V3" unique_id=566137894 instance=ExtResource("66_assembly")]
 
+[node name="右墙检修标签残痕" type="Decal" parent="灰盒环境"]
+transform = Transform3D(0, -1, 0, 0.05233596, 0, -0.9986295, 0.9986295, 0, 0.05233596, 1.671, 1.665, 1.105)
+size = Vector3(0.37, 0.04, 0.2467)
+texture_albedo = ExtResource("right_wall_label_residue")
+modulate = Color(0.92, 0.88, 0.8, 1)
+albedo_mix = 0.56
+upper_fade = 0.0
+lower_fade = 0.0
+normal_fade = 0.5
+cull_mask = 1
+
+[node name="右墙通风格栅V1" type="Decal" parent="灰盒环境"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.671, 0.67, -1.285)
+size = Vector3(0.855, 0.04, 0.555)
+texture_albedo = ExtResource("right_wall_vent_grille_v1")
+modulate = Color(1.42, 1.42, 1.41, 1)
+albedo_mix = 0.86
+upper_fade = 0.0
+lower_fade = 0.0
+normal_fade = 0.5
+cull_mask = 1
+
+[node name="右墙电气危险标识" type="Decal" parent="灰盒环境"]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.671, 1.25, 1.19)
+size = Vector3(0.5, 0.036, 0.4395)
+texture_albedo = ExtResource("right_wall_electrical_hazard")
+albedo_mix = 0.78
+upper_fade = 0.0
+lower_fade = 0.0
+normal_fade = 0.5
+cull_mask = 1
+
 [node name="操作台占位" type="Node3D" parent="." unique_id=181656154]
 
 [node name="主操作台定位" type="Node3D" parent="操作台占位" unique_id=1804053782]
@@ -443,6 +455,12 @@ mesh = SubResource("66_floor_trim")
 [node name="视觉资产" type="Node3D" parent="操作台占位/主操作台定位" unique_id=1352108781]
 
 [node name="主操作台外壳" parent="操作台占位/主操作台定位/视觉资产" unique_id=977839441 instance=ExtResource("62_main_shell")]
+visible = false
+
+[node name="摄影主台" parent="操作台占位/主操作台定位/视觉资产" instance=ExtResource("110_main_photo")]
+
+[node name="control_deck" parent="操作台占位/主操作台定位/视觉资产/摄影主台" index="3"]
+surface_material_override/0 = ExtResource("110_deck_filter")
 
 [node name="主台交互热点" type="Node3D" parent="操作台占位/主操作台定位" unique_id=266902568]
 
@@ -450,6 +468,7 @@ mesh = SubResource("66_floor_trim")
 transform = Transform3D(1, 0, 0, 0, 0.5735764, -0.81915206, 0, 0.81915206, 0.5735764, -0.6979811, 0.9449925, -1.2878817)
 
 [node name="麦克风视觉" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根" unique_id=601847303]
+visible = false
 
 [node name="固定调度麦克风" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/麦克风视觉" unique_id=554960848 instance=ExtResource("63_microphone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.023923, -0.035)
@@ -462,66 +481,41 @@ text = "MIC"
 font_size = 28
 
 [node name="摘录热点" type="Area3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根"]
-position = Vector3(0, 0.022077, 0.006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.081018865, 0.004451275, -0.009623766)
 collision_layer = 128
 collision_mask = 0
 script = ExtResource("8_hotspot")
 action_id = &"excerpt_current_call"
 prompt_text = "摘录乘客陈述"
-hover_visual_path = NodePath("按压反馈/按钮按压轴/悬停高亮")
+hover_mesh_paths = Array[NodePath]([NodePath("../../../视觉资产/摄影主台/excerpt/excerpt_axis/excerpt_cap")])
+hover_overlay = SubResource("110_control_hover")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点"]
 shape = SubResource("95_excerpt_shape")
 
 [node name="按压反馈" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点"]
 script = ExtResource("excerpt_visual")
-
-[node name="按钮按压轴" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈"]
-
-[node name="悬停高亮" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈/按钮按压轴"]
-position = Vector3(0, 0.005, 0)
-visible = false
-
-[node name="近边" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈/按钮按压轴/悬停高亮"]
-position = Vector3(0, 0, 0.0265)
-mesh = SubResource("ExcerptEdgeWide")
-cast_shadow = 0
-
-[node name="远边" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈/按钮按压轴/悬停高亮"]
-position = Vector3(0, 0, -0.0265)
-mesh = SubResource("ExcerptEdgeWide")
-cast_shadow = 0
-
-[node name="左边" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈/按钮按压轴/悬停高亮"]
-position = Vector3(-0.071, 0, 0)
-mesh = SubResource("ExcerptEdgeShort")
-cast_shadow = 0
-
-[node name="右边" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈/按钮按压轴/悬停高亮"]
-position = Vector3(0.071, 0, 0)
-mesh = SubResource("ExcerptEdgeShort")
-cast_shadow = 0
+press_axis_path = NodePath("../../../../视觉资产/摄影主台/excerpt/excerpt_axis")
 
 [node name="开门热点" type="Area3D" parent="操作台占位/主操作台定位/主台交互热点" unique_id=227531788]
-transform = Transform3D(0.62513196, 0, 0, 0, 0.28785196, -0.38915044, 0, 0.41109532, 0.27248603, 0.23426473, 1.01, -1.35)
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.819152, 0, -0.819152, 0.57357645, 0.235, 0.99290639, -1.33766484)
 collision_layer = 128
 collision_mask = 0
 script = ExtResource("8_hotspot")
 action_id = &"open_door"
 prompt_text = "开门"
-hover_visual_path = NodePath("交互反馈/开门悬停高亮")
+hover_mesh_paths = Array[NodePath]([NodePath("../../视觉资产/摄影主台/open/open_axis/open_cap")])
+hover_overlay = SubResource("110_control_hover")
 
-[node name="交互反馈" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/开门热点" unique_id=880720423]
-
-[node name="开门悬停高亮" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/开门热点/交互反馈" unique_id=1590688762]
-transform = Transform3D(1.5996623, 0, 0, 0, 1.9926087, 1.3464144e-07, 0, -2.555827e-07, 2.1049752, 0, -0.016586903, 2.9079736e-09)
-visible = false
-mesh = SubResource("BoxMesh_6f8o3")
+[node name="摄影按钮按压" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/开门热点"]
+script = ExtResource("excerpt_visual")
+press_axis_path = NodePath("../../../视觉资产/摄影主台/open/open_axis")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/主操作台定位/主台交互热点/开门热点" unique_id=680504911]
-shape = SubResource("BoxShape3D_microphone")
+shape = SubResource("110_door_shape")
 
 [node name="开门视觉" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/开门热点" unique_id=478558191]
+visible = false
 
 [node name="大型按钮" parent="操作台占位/主操作台定位/主台交互热点/开门热点/开门视觉" unique_id=2068812668 instance=ExtResource("63_large")]
 transform = Transform3D(1.5996623, 0, 0, 0, 1.9926087, 1.3464144e-07, 0, -2.555827e-07, 2.1049752, 0, -0.061564308, -1.3116906e-10)
@@ -540,26 +534,24 @@ font_size = 28
 outline_size = 0
 
 [node name="关门热点" type="Area3D" parent="操作台占位/主操作台定位/主台交互热点" unique_id=116356286]
-transform = Transform3D(0.62513196, 0, 0, 0, 0.28785196, -0.38915044, 0, 0.41109532, 0.27248603, 0.5420569, 1.01, -1.35)
+transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.819152, 0, -0.819152, 0.57357645, 0.537, 0.99290639, -1.33766484)
 collision_layer = 128
 collision_mask = 0
 script = ExtResource("8_hotspot")
 action_id = &"close_door"
 prompt_text = "关门"
-hover_visual_path = NodePath("交互反馈/关门悬停高亮")
+hover_mesh_paths = Array[NodePath]([NodePath("../../视觉资产/摄影主台/close/close_axis/close_cap")])
+hover_overlay = SubResource("110_control_hover")
 
-[node name="交互反馈" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/关门热点" unique_id=2104057242]
-transform = Transform3D(1, 0, 0, 0, 1, -2.9802322e-08, 0, 0, 1, -0.0044502616, 0, 0)
-
-[node name="关门悬停高亮" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/关门热点/交互反馈" unique_id=1144826803]
-transform = Transform3D(1.5996623, 0, 0, 0, 1.9926087, 1.9737459e-07, 0, -2.555827e-07, 2.1049752, 0.0044502616, -0.016586903, 3.03344e-09)
-visible = false
-mesh = SubResource("BoxMesh_efn7a")
+[node name="摄影按钮按压" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/关门热点"]
+script = ExtResource("excerpt_visual")
+press_axis_path = NodePath("../../../视觉资产/摄影主台/close/close_axis")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/主操作台定位/主台交互热点/关门热点" unique_id=2099203521]
-shape = SubResource("BoxShape3D_microphone")
+shape = SubResource("110_door_shape")
 
 [node name="关门视觉" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/关门热点" unique_id=54416564]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, -2.9802322e-08, 0, 0, 1, -0.0044502616, 0, 0)
 
 [node name="大型按钮" parent="操作台占位/主操作台定位/主台交互热点/关门热点/关门视觉" unique_id=1027620104 instance=ExtResource("63_large")]
@@ -582,6 +574,7 @@ outline_size = 0
 transform = Transform3D(1, 0, 0, 0, 0.5735764, -0.81915206, 0, 0.81915206, 0.5735764, 0, 1.02, -1.35)
 
 [node name="COMM分组铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=653399003]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.875, -0.01456014, -0.12)
 mesh = ExtResource("64_nameplate_comm")
 
@@ -595,6 +588,7 @@ font_size = 22
 outline_size = 0
 
 [node name="CAMERA分组铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=1236212099]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1975, -0.014560125, -0.13)
 mesh = ExtResource("64_nameplate_camera_group")
 
@@ -608,6 +602,7 @@ font_size = 22
 outline_size = 0
 
 [node name="DOOR分组铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=1424154594]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3885, -0.01456013, -0.15819152)
 mesh = ExtResource("64_nameplate_door_group")
 
@@ -621,6 +616,7 @@ font_size = 22
 outline_size = 0
 
 [node name="STATUS分组铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=151868395]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.975, -0.01456013, -0.13819152)
 mesh = ExtResource("64_nameplate_status")
 
@@ -633,94 +629,28 @@ text = "STATUS"
 font_size = 22
 outline_size = 0
 
-[node name="CAM01热点" type="Area3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=41703191]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 0, -0.00688355)
+[node name="摄像头切换热点" type="Area3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=41703191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.023064375, 0.024038315)
 collision_layer = 128
 collision_mask = 0
 script = ExtResource("8_hotspot")
-action_id = &"select_camera_01"
-prompt_text = "CAM 01"
-hover_visual_path = NodePath("交互反馈/悬停高亮")
+action_id = &"toggle_camera"
+prompt_text = "切换监控摄像头"
+hover_mesh_paths = Array[NodePath]([NodePath("../../../视觉资产/摄影主台/cam/cam_axis/cam_hub"), NodePath("../../../视觉资产/摄影主台/cam/cam_axis/cam_lever")])
+hover_overlay = SubResource("110_control_hover")
 
-[node name="交互反馈" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点" unique_id=1285073954]
-
-[node name="选中背光" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/交互反馈" unique_id=1411559769]
-visible = false
-
-[node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/交互反馈" unique_id=1017574438]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0675, -0.014, 0)
-visible = false
-mesh = SubResource("52_cam01_hover")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点" unique_id=867613664]
-shape = SubResource("52_cam01_shape")
-
-[node name="视觉" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点" unique_id=1264001608]
-
-[node name="方形按钮" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/视觉" unique_id=1375502026 instance=ExtResource("63_square")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0675, -0.03211, 0)
-
-[node name="CAM名称铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/视觉/方形按钮" unique_id=1500598722]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.017555, 0.121)
-mesh = ExtResource("64_nameplate_cam_01")
-
-[node name="标识" type="Label3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/视觉/方形按钮/CAM名称铭牌" unique_id=276286809]
-transform = Transform3D(1, 0, 0, 0, 7.54979e-08, 1, 0, -1, 7.54979e-08, 0, 0.0025, 0)
-visible = false
-pixel_size = 0.0013
-modulate = Color(0.035, 0.045, 0.04, 1)
-text = "CAM 01"
-font_size = 25
-outline_size = 0
-
-[node name="CAM02热点" type="Area3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=1623914680]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0, -0.00688355)
-collision_layer = 128
-collision_mask = 0
-script = ExtResource("8_hotspot")
-action_id = &"select_camera_02"
-prompt_text = "CAM 02"
-hover_visual_path = NodePath("交互反馈/悬停高亮")
-
-[node name="交互反馈" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点" unique_id=1363049917]
-
-[node name="选中背光" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/交互反馈" unique_id=1117463678]
-visible = false
-
-[node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/交互反馈" unique_id=1142936713]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0125, -0.014, 0)
-visible = false
-mesh = SubResource("52_cam02_hover")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点" unique_id=109370934]
-shape = SubResource("52_cam02_shape")
-
-[node name="视觉" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点" unique_id=546314487]
-
-[node name="方形按钮" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/视觉" unique_id=832268312 instance=ExtResource("63_square")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0125, -0.03211, 0)
-
-[node name="CAM名称铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/视觉/方形按钮" unique_id=876116872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.017555, 0.121)
-mesh = ExtResource("64_nameplate_cam_02")
-
-[node name="标识" type="Label3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/视觉/方形按钮/CAM名称铭牌" unique_id=866050923]
-transform = Transform3D(1, 0, 0, 0, 7.54979e-08, 1, 0, -1, 7.54979e-08, 0, 0.0025, 0)
-visible = false
-pixel_size = 0.0013
-modulate = Color(0.035, 0.045, 0.04, 1)
-text = "CAM 02"
-font_size = 25
-outline_size = 0
+[node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/摄像头切换热点" unique_id=867613664]
+shape = SubResource("110_camera_selector_shape")
 
 [node name="COMM指示灯" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=100710776]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.91, -0.01606014, -0.052801643)
+transform = Transform3D(1, 0, 0, 0, -0.34202018, 0.93969262, 0, -0.93969262, -0.34202018, -0.91699994, -0.011384083, 0.018271595)
 
 [node name="灯座" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/COMM指示灯" unique_id=2131181663 instance=ExtResource("63_lamp")]
+visible = false
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
 
 [node name="灯面" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/COMM指示灯" unique_id=1227417893]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0.0119, 0)
+transform = Transform3D(0.375, 0, 0, 0, 0.14, 0, 0, 0, 0.375, 0, 0.004, 0)
 visible = false
 material_override = SubResource("52_comm")
 mesh = SubResource("52_comm_lens")
@@ -736,11 +666,13 @@ omni_range = 0.14
 omni_attenuation = 2.0
 
 [node name="实体灯芯" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/COMM指示灯" unique_id=2035027092]
+visible = false
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0.011, 0)
 material_override = SubResource("comm_lens_inactive")
 mesh = SubResource("52_comm_lens")
 
 [node name="灯名称铭牌" type="MeshInstance3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/COMM指示灯" unique_id=103199328]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0015, 0.063)
 mesh = ExtResource("64_nameplate_tx")
 
@@ -754,6 +686,7 @@ font_size = 22
 outline_size = 0
 
 [node name="DOOR指示灯" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=1439120145]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, -0.01606013, -0.03319152)
 
 [node name="灯座" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/DOOR指示灯" unique_id=656025659 instance=ExtResource("63_lamp")]
@@ -788,6 +721,7 @@ font_size = 22
 outline_size = 0
 
 [node name="FAULT指示灯" type="Node3D" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根" unique_id=1859006211]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.09, -0.01606013, -0.03319152)
 
 [node name="灯座" parent="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/FAULT指示灯" unique_id=144585691 instance=ExtResource("63_lamp")]
@@ -1383,7 +1317,7 @@ collision_layer = 128
 collision_mask = 0
 script = ExtResource("8_hotspot")
 action_id = &"destination_verify"
-prompt_text = "调阅档案"
+prompt_text = "调阅"
 station_id = &"right_console"
 hover_visual_path = NodePath("悬停高亮")
 
@@ -1395,7 +1329,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_verify_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字显示组/验证楼层热点" unique_id=1792433260]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.073, 0, 0)
 visible = false
 mesh = SubResource("53_verify_hover_mesh")
 
@@ -1403,7 +1337,7 @@ mesh = SubResource("53_verify_hover_mesh")
 transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -0.074, 0, 0)
 pixel_size = 0.0022
 modulate = Color(0.08, 0.09, 0.09, 1)
-text = "调阅档案"
+text = "调阅"
 font = SubResource("71_terminal_font")
 font_size = 26
 outline_size = 0
@@ -1429,7 +1363,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字1" unique_id=694703642]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1460,7 +1394,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字2" unique_id=1677519929]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1491,7 +1425,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字3" unique_id=1412934976]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1522,7 +1456,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字4" unique_id=1516752064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1553,7 +1487,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字5" unique_id=129730798]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1584,7 +1518,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字6" unique_id=602821830]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1615,7 +1549,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字7" unique_id=629283843]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1646,7 +1580,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字8" unique_id=49193071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1677,7 +1611,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字9" unique_id=2048801323]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1708,7 +1642,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/清空" unique_id=428727510]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1739,7 +1673,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/数字0" unique_id=1893111018]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1770,7 +1704,7 @@ hover_visual_path = NodePath("悬停高亮")
 shape = SubResource("53_key_shape")
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/数字键盘/退格" unique_id=835182099]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.037, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044, 0, 0)
 visible = false
 mesh = SubResource("53_hover_mesh")
 
@@ -1794,14 +1728,14 @@ collision_layer = 128
 collision_mask = 0
 script = ExtResource("8_hotspot")
 action_id = &"destination_submit"
-prompt_text = "拨动：前往楼层"
+prompt_text = "拨动"
 station_id = &"right_console"
 hover_visual_path = NodePath("悬停高亮")
 
 [node name="视觉资产" type="Node3D" parent="操作台占位/右操作台定位/下部斜面根/执行拨杆热点" unique_id=949818169]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="操作台占位/右操作台定位/下部斜面根/执行拨杆热点" unique_id=2006392369]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24666667, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.382, -0.103, 0)
 shape = SubResource("53_lever_shape")
 
 [node name="拨杆转轴" type="Node3D" parent="操作台占位/右操作台定位/下部斜面根/执行拨杆热点" unique_id=74635397]
@@ -1811,15 +1745,15 @@ shape = SubResource("53_lever_shape")
 [node name="握柄" parent="操作台占位/右操作台定位/下部斜面根/执行拨杆热点/拨杆转轴/视觉资产" unique_id=45568009 instance=ExtResource("71_handle")]
 
 [node name="悬停高亮" type="MeshInstance3D" parent="操作台占位/右操作台定位/下部斜面根/执行拨杆热点" unique_id=344948826]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48833334, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.421, 0, 0)
 visible = false
 mesh = SubResource("71_lever_hover")
 
 [node name="执行标识" type="Label3D" parent="操作台占位/右操作台定位/下部斜面根/执行拨杆热点" unique_id=1588633831]
-transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -0.11679274, -0.50182784, 6e-08)
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, -0.2635, 0.4000, 0)
 pixel_size = 0.0018
 modulate = Color(0.08, 0.09, 0.09, 1)
-text = "前往楼层"
+text = ""
 font = SubResource("71_terminal_font")
 font_size = 28
 outline_size = 0
@@ -1829,102 +1763,10 @@ outline_size = 0
 [node name="环境光" type="WorldEnvironment" parent="灯光" unique_id=1374125310]
 environment = ExtResource("68_environment")
 
-[node name="顶灯" type="OmniLight3D" parent="灯光" unique_id=1615220384]
-visible = false
-
 [node name="正常值班照明" type="Node3D" parent="灯光" unique_id=124224333]
+editor_description = "居中的前后工作光与左右对称补光提供常态照明。"
 
-[node name="前部工作主光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=429228049]
-transform = Transform3D(0.963343, 0.22149268, -0.15136456, 0, 0.56421906, 0.8256251, 0.2682727, -0.7953602, 0.5435365, -0.25, 2.15, -0.55)
-light_color = Color(1, 0.79, 0.62, 1)
-light_energy = 2.7
-light_cull_mask = 1
-shadow_enabled = true
-shadow_bias = 0.05
-shadow_normal_bias = 0.5
-shadow_reverse_cull_face = true
-shadow_blur = 1.5
-shadow_caster_mask = 1
-spot_range = 2.7
-spot_angle = 34.0
-spot_angle_attenuation = 1.5
-
-[node name="后部辅光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=1615278483]
-transform = Transform3D(1, 0, 0, 0, -0.5, 0.8660253, 0, -0.8660253, -0.5, 0, 2.32, 0.5)
-light_color = Color(0.73, 0.81, 0.93, 1)
-light_energy = 0.65
-light_cull_mask = 1
-shadow_enabled = true
-shadow_bias = 0.05
-shadow_normal_bias = 0.5
-shadow_reverse_cull_face = true
-shadow_blur = 1.5
-shadow_caster_mask = 1
-spot_range = 3.0
-spot_angle = 40.0
-spot_angle_attenuation = 2.0
-
-[node name="左台工作补光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=568810070]
-transform = Transform3D(0.29827502, -0.9024456, 0.31084403, 0, 0.32566845, 0.94548404, -0.95448, -0.28201428, 0.09713876, -1.05, 2.25, 0.15)
-light_color = Color(1, 0.86, 0.7, 1)
-light_energy = 1.6
-light_specular = 0.18
-light_cull_mask = 1
-shadow_caster_mask = 1
-spot_range = 2.8
-spot_angle = 34.0
-spot_angle_attenuation = 1.8
-
-[node name="右台工作补光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=2073729354]
-transform = Transform3D(0.26311734, 0.80124056, -0.53738517, 0, 0.55701214, 0.83050436, 0.9647638, -0.2185201, 0.14655955, 1.05, 2.25, 0.15)
-light_color = Color(1, 0.86, 0.7, 1)
-light_energy = 0.7
-light_specular = 0.18
-light_cull_mask = 1
-shadow_enabled = true
-shadow_blur = 1.5
-shadow_caster_mask = 1
-spot_range = 2.8
-spot_angle = 40.0
-spot_angle_attenuation = 1.8
-
-[node name="COMM次级工作光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=1375881342]
-transform = Transform3D(0.99692124, 0.051961727, -0.058719948, 0, 0.74888796, 0.66269666, 0.07840952, -0.6606564, 0.7465823, -0.95, 1.75, -0.45)
-light_color = Color(1, 0.79, 0.62, 1)
-light_energy = 0.48
-light_specular = 0.35
-light_cull_mask = 1
-shadow_enabled = true
-shadow_caster_mask = 1
-spot_range = 1.65
-spot_angle = 27.0
-spot_angle_attenuation = 1.4
-
-[node name="左前结构掠光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=1357979104]
-transform = Transform3D(0.9444968, -0.016841255, 0.32808858, 0, 0.9986851, 0.051263932, -0.32852054, -0.04841862, 0.9432549, -1.35, 1.85, -0.75)
-light_color = Color(0.72, 0.8, 0.9, 1)
-light_energy = 0.38
-light_projector = SubResource("72_structure_slit")
-light_specular = 0.8
-light_cull_mask = 1
-shadow_enabled = true
-shadow_caster_mask = 1
-spot_range = 1.8
-spot_angle = 10.0
-spot_angle_attenuation = 2.0
-
-[node name="右墙接缝掠光" type="SpotLight3D" parent="灯光/正常值班照明" unique_id=460070513]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.9, 2.36, 0.75)
-light_color = Color(0.72, 0.8, 0.9, 1)
-light_energy = 0.32
-light_projector = SubResource("72_structure_slit")
-light_specular = 0.8
-light_cull_mask = 1
-shadow_enabled = true
-shadow_caster_mask = 1
-spot_range = 1.3
-spot_angle = 6.0
-spot_angle_attenuation = 2.0
+[node name="居中顶灯照明" parent="灯光/正常值班照明" instance=ExtResource("art108_centered")]
 
 [node name="玩家视角" type="Node3D" parent="." unique_id=309831261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -1943,7 +1785,7 @@ script = ExtResource("elevator_movement_audio")
 
 [node name="玩家摄像机" type="Camera3D" parent="玩家视角/摄像机旋转轴" unique_id=1715136786]
 cull_mask = 1048569
-environment = ExtResource("72_atmosphere_env")
+environment = ExtResource("72_work_cabin_env")
 current = true
 fov = 70.0
 far = 100.0
@@ -2084,24 +1926,21 @@ far = 30.0
 
 [node name="主台展示绑定" type="Node" parent="." unique_id=820328079]
 script = ExtResource("52_presentation")
+cam_selector_axis_path = NodePath("../操作台占位/主操作台定位/视觉资产/摄影主台/cam/cam_axis")
 console_interface_path = NodePath("../操作台界面层/操作台界面根/全局通讯容器/ConsoleInterface")
 stage_controller_path = NodePath("../监控摄影棚定位/监控测试摄影棚")
 monitor_subviewport_path = NodePath("../监控渲染系统/监控视口")
 screen_mesh_path = NodePath("../操作台占位/主操作台定位/主监视器")
 dialogue_overlay_path = NodePath("乘客对白视口")
-cam_01_backlight_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/交互反馈/选中背光")
-cam_02_backlight_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/交互反馈/选中背光")
 comm_light_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/COMM指示灯/灯面")
 door_light_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/DOOR指示灯/灯面")
 fault_light_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/FAULT指示灯/灯面")
 status_label_path = NodePath("../操作台占位/主操作台定位/设备状态条/状态视口/状态文字")
 status_subviewport_path = NodePath("../操作台占位/主操作台定位/设备状态条/状态视口")
 status_mesh_path = NodePath("../操作台占位/主操作台定位/设备状态条/状态屏面")
-cam_01_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/视觉/方形按钮")
-cam_02_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/视觉/方形按钮")
 excerpt_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/麦克风装饰根/摘录热点/按压反馈")
-door_open_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/开门热点/开门视觉/大型按钮")
-door_close_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/关门热点/关门视觉/大型按钮")
+door_open_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/开门热点/摄影按钮按压")
+door_close_button_visual_path = NodePath("../操作台占位/主操作台定位/主台交互热点/关门热点/摄影按钮按压")
 button_audio_player_path = NodePath("按钮音效")
 door_closed_material = SubResource("52_closed")
 door_moving_material = SubResource("52_moving")
@@ -2143,5 +1982,4 @@ stream = ExtResource("right_lever")
 
 [editable path="操作台占位/主操作台定位/主台交互热点/开门热点/开门视觉/大型按钮"]
 [editable path="操作台占位/主操作台定位/主台交互热点/关门热点/关门视觉/大型按钮"]
-[editable path="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM01热点/视觉/方形按钮"]
-[editable path="操作台占位/主操作台定位/主台交互热点/斜台面新增控件根/CAM02热点/视觉/方形按钮"]
+[editable path="操作台占位/主操作台定位/视觉资产/摄影主台"]

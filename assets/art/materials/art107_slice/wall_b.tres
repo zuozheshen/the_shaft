@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/textures/art107_slice/wall_diffuse.png" id="color"]
+
+[resource]
+resource_name = "ART107 wall B"
+albedo_texture = ExtResource("color")
+metallic = 0.0
+metallic_specular = 0.26
+roughness = 0.64
+texture_filter = 5
+texture_repeat = false
+uv1_scale = Vector3(4.17, 1.667, 1)
+uv1_offset = Vector3(-0.789, -0.640, 0)

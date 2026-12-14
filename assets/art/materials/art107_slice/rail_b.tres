@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/textures/art107_slice/edge_diffuse.png" id="color"]
+
+[resource]
+resource_name = "ART107 rail B"
+albedo_texture = ExtResource("color")
+metallic = 0.0
+metallic_specular = 0.26
+roughness = 0.6
+texture_filter = 5
+texture_repeat = true
+uv1_scale = Vector3(4, 4, 4)
+uv1_offset = Vector3(0, 0, 0)
+uv1_triplanar = true
+uv1_world_triplanar = true

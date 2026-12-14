@@ -8,11 +8,14 @@ extends Area3D
 @export var station_id: StringName = &"main_console"
 @export var interaction_enabled: bool = true
 @export_node_path("Node3D") var hover_visual_path: NodePath
+@export var hover_mesh_paths: Array[NodePath]
+@export var hover_overlay: Material
 
 var _is_hovered: bool = false
 var _hover_requested: bool = false
 var _hover_visual_enabled: bool = true
 var _hover_visual: Node3D
+var _rest_overlays: Dictionary[GeometryInstance3D, Material] = {}
 
 
 func _ready() -> void:
@@ -21,6 +24,11 @@ func _ready() -> void:
 		_hover_visual = get_node_or_null(hover_visual_path) as Node3D
 	if _hover_visual != null:
 		_hover_visual.visible = false
+	if hover_overlay != null:
+		for path in hover_mesh_paths:
+			var mesh := get_node_or_null(path) as GeometryInstance3D
+			if mesh != null:
+				_rest_overlays[mesh] = mesh.material_overlay
 
 
 func _exit_tree() -> void:
@@ -30,6 +38,8 @@ func _exit_tree() -> void:
 	_is_hovered = false
 	_hover_requested = false
 	_hover_visual_enabled = true
+	_set_mesh_highlight(false)
+	_rest_overlays.clear()
 
 
 func can_interact() -> bool:
@@ -68,3 +78,10 @@ func _refresh_hover_visual() -> void:
 	_is_hovered = should_show_hover
 	if is_instance_valid(_hover_visual):
 		_hover_visual.visible = _is_hovered
+	_set_mesh_highlight(_is_hovered)
+
+
+func _set_mesh_highlight(show_hover: bool) -> void:
+	for mesh in _rest_overlays:
+		if is_instance_valid(mesh):
+			mesh.material_overlay = hover_overlay if show_hover else _rest_overlays[mesh]

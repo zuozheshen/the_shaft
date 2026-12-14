@@ -52,7 +52,7 @@ const EXPORTED_PATHS := {
 	"MainConsolePresentation3D": {
 		"console_interface_path": "ConsoleInterface", "stage_controller_path": "MonitorStageController3D",
 		"monitor_subviewport_path": "SubViewport", "dialogue_overlay_path": "MonitorDialoguePresentation3D", "screen_mesh_path": "MeshInstance3D",
-		"cam_01_backlight_path": "Node3D", "cam_02_backlight_path": "Node3D",
+		"cam_selector_axis_path": "Node3D",
 		"comm_light_path": "Node3D", "door_light_path": "MeshInstance3D",
 		"fault_light_path": "Node3D", "status_label_path": "Label",
 		"status_subviewport_path": "SubViewport", "status_mesh_path": "MeshInstance3D",
@@ -92,7 +92,7 @@ const METHODS := {
 	"RuntimeConnector3D": ["get_demo_flow_manager", "request_quit"],
 	"CabinViewController3D": ["get_current_direction", "is_turning", "set_workspace_input_blocked"],
 	"CabinInterfaceRouter3D": ["get_main_interface", "get_left_interface", "get_right_interface", "is_main_console_visible"],
-	"ConsoleInterface": ["set_demo_flow_manager", "set_embedded_3d_mode", "get_current_camera_index", "request_open_door", "request_close_door", "request_select_camera", "request_excerpt_current_call", "get_case_phase_display_text"],
+	"ConsoleInterface": ["set_demo_flow_manager", "set_embedded_3d_mode", "get_current_camera_index", "request_open_door", "request_close_door", "request_select_camera", "request_toggle_camera", "request_excerpt_current_call", "get_case_phase_display_text"],
 	"BuildingTerminalInterface": ["set_demo_flow_manager", "set_embedded_3d_mode", "set_actively_viewed", "show_system_log", "show_passenger_record", "retrieve_current_document", "can_retrieve_current_document", "scroll_current_content", "get_current_section", "get_unread_snapshot"],
 	"LeftTerminalScreen3D": ["rotate_scroll_wheel", "set_workspace_input_blocked"],
 	"DestinationControlInterface": ["set_demo_flow_manager", "set_embedded_3d_mode", "append_destination_digit", "backspace_destination_input", "clear_destination_input", "request_retrieve_floor_archive", "request_submit_destination", "get_destination_presentation"],

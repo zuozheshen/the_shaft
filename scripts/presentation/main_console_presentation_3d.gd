@@ -16,8 +16,7 @@ const FlowCommandResultScript := preload(
 @export var monitor_subviewport_path: NodePath
 @export var screen_mesh_path: NodePath
 @export var dialogue_overlay_path: NodePath
-@export var cam_01_backlight_path: NodePath
-@export var cam_02_backlight_path: NodePath
+@export var cam_selector_axis_path: NodePath
 @export var comm_light_path: NodePath
 @export var door_light_path: NodePath
 @export var fault_light_path: NodePath
@@ -25,8 +24,6 @@ const FlowCommandResultScript := preload(
 @export var status_subviewport_path: NodePath
 @export var status_mesh_path: NodePath
 # 按压反馈是可选表现；未配置时保留原有按钮和业务行为。
-@export var cam_01_button_visual_path: NodePath
-@export var cam_02_button_visual_path: NodePath
 @export var excerpt_button_visual_path: NodePath
 @export var door_open_button_visual_path: NodePath
 @export var door_close_button_visual_path: NodePath
@@ -39,14 +36,12 @@ const FlowCommandResultScript := preload(
 var _console: ConsoleInterface
 var _dialogue: MonitorDialoguePresentation3D
 var _stage: MonitorStageController3D
-var _cam_01: Node3D
-var _cam_02: Node3D
+var _cam_selector_axis: Node3D
+var _cam_selector_rest_y: float
 var _comm: Node3D
 var _door: MeshInstance3D
 var _fault: Node3D
 var _status: Label
-var _cam_01_button: ConsoleButtonVisualScript
-var _cam_02_button: ConsoleButtonVisualScript
 var _excerpt_button: ConsoleButtonVisualScript
 var _door_open_button: ConsoleButtonVisualScript
 var _door_close_button: ConsoleButtonVisualScript
@@ -63,23 +58,23 @@ func _bind_presentation() -> void:
 	var viewport := get_node_or_null(monitor_subviewport_path) as SubViewport
 	var screen := get_node_or_null(screen_mesh_path) as ScreenSurface3D
 	_dialogue = get_node_or_null(dialogue_overlay_path) as MonitorDialoguePresentation3D
-	_cam_01 = get_node_or_null(cam_01_backlight_path) as Node3D
-	_cam_02 = get_node_or_null(cam_02_backlight_path) as Node3D
+	if not cam_selector_axis_path.is_empty():
+		_cam_selector_axis = get_node_or_null(cam_selector_axis_path) as Node3D
+		if is_instance_valid(_cam_selector_axis):
+			_cam_selector_rest_y = _cam_selector_axis.rotation.y
 	_comm = get_node_or_null(comm_light_path) as Node3D
 	_door = get_node_or_null(door_light_path) as MeshInstance3D
 	_fault = get_node_or_null(fault_light_path) as Node3D
 	_status = get_node_or_null(status_label_path) as Label
 	var status_viewport := get_node_or_null(status_subviewport_path) as SubViewport
 	var status_screen := get_node_or_null(status_mesh_path) as ScreenSurface3D
-	_cam_01_button = _get_button_visual(cam_01_button_visual_path)
-	_cam_02_button = _get_button_visual(cam_02_button_visual_path)
 	_excerpt_button = _get_button_visual(excerpt_button_visual_path)
 	_door_open_button = _get_button_visual(door_open_button_visual_path)
 	_door_close_button = _get_button_visual(door_close_button_visual_path)
 	if not button_audio_player_path.is_empty():
 		_button_audio_player = get_node_or_null(button_audio_player_path) as AudioStreamPlayer
 	if _console == null or _stage == null or viewport == null or screen == null \
-			or _cam_01 == null or _cam_02 == null or _comm == null \
+			or _comm == null \
 			or _door == null or _fault == null or _status == null \
 			or status_viewport == null or status_screen == null:
 		push_error("主台展示缺少关键导出路径或节点类型错误。")
@@ -98,8 +93,8 @@ func _bind_presentation() -> void:
 		push_error("CASE 视口无法绑定到状态屏面。")
 		return
 	_console.camera_selected.connect(_on_camera_selected)
-	# 单独监听实际选择信号，初始化灯态不会播放按压。
-	_console.camera_selected.connect(_on_camera_button_selected)
+	# 初始化档位时直接调用表现函数，只有实际选择信号播放机械声。
+	_console.camera_selected.connect(func(_index: int) -> void: _play_button_sound())
 	_console.presentation_effects_requested.connect(_on_presentation_effects_requested)
 	_console.excerpt_button_pressed.connect(_on_excerpt_button_pressed)
 	_console.case_phase_display_changed.connect(_on_case_text_changed)
@@ -116,27 +111,14 @@ func _bind_presentation() -> void:
 
 
 func _on_camera_selected(index: int) -> void:
-	_cam_01.visible = index == 0
-	_cam_02.visible = index == 1
-	# 选中由按钮帽自身亮起；原背光节点仅保留兼容路径。
-	if is_instance_valid(_cam_01_button):
-		_cam_01_button.set_selected(index == 0)
-	if is_instance_valid(_cam_02_button):
-		_cam_02_button.set_selected(index == 1)
-
+	# 双位旋钮只表现监控已确认的档位。
+	if is_instance_valid(_cam_selector_axis):
+		_cam_selector_axis.rotation.y = _cam_selector_rest_y + (deg_to_rad(70.0) if index == 1 else 0.0)
 
 func _get_button_visual(path: NodePath) -> ConsoleButtonVisualScript:
 	if path.is_empty():
 		return null
 	return get_node_or_null(path) as ConsoleButtonVisualScript
-
-
-func _on_camera_button_selected(index: int) -> void:
-	if index == 0 and is_instance_valid(_cam_01_button):
-		_cam_01_button.play_press()
-	elif index == 1 and is_instance_valid(_cam_02_button):
-		_cam_02_button.play_press()
-	_play_button_sound()
 
 
 func _on_presentation_effects_requested(effects: Array[StringName]) -> void:

@@ -1,0 +1,17 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+resource_name = "正常值班_中性工作照明"
+background_mode = 0
+ambient_light_source = 2
+ambient_light_color = Color(0.91, 0.94, 1, 1)
+ambient_light_energy = 0.048
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 2
+tonemap_mode = 0
+tonemap_exposure = 1.0
+; 相机只补舱内近距离反弹，深处的遮挡保留给顶灯阴影。
+ssil_enabled = true
+ssil_radius = 0.9
+ssil_intensity = 0.6
+ssil_sharpness = 0.94

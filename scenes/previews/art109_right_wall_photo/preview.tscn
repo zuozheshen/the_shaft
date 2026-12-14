@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main/main_3d.tscn" id="1_main"]
+[ext_resource type="Script" path="res://scenes/previews/art109_right_wall_photo/preview.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://assets/art/models/art109_right_wall_photo_preview_1024.glb" id="3_wall"]
+
+[node name="三维主场景" instance=ExtResource("1_main")]
+
+[node name="摄影右墙预览挂接" type="Node" parent="." index="5"]
+script = ExtResource("2_script")
+photo_wall = ExtResource("3_wall")

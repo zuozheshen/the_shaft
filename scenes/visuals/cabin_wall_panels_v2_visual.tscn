@@ -1,10 +1,38 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/art/models/cabin_wall_panels_v2.glb" id="model"]
+[ext_resource type="PackedScene" path="res://assets/art/models/art109_cabin_wall_panels_joined.glb" id="model"]
 [ext_resource type="Material" path="res://assets/art/materials/cabin_wall_panels_v2/main.tres" id="main"]
 [ext_resource type="Material" path="res://assets/art/materials/cabin_wall_panels_v2/replacement.tres" id="replacement"]
 [ext_resource type="Material" path="res://assets/art/materials/cabin_wall_panels_v2/trim.tres" id="trim"]
 [ext_resource type="Material" path="res://assets/art/materials/cabin_wall_panels_v2/fastener.tres" id="fastener"]
+
+[ext_resource type="Material" path="res://assets/art/materials/art107_slice/wall_b.tres" id="art107_wall"]
+[ext_resource type="Material" path="res://assets/art/materials/art107_slice/seam_b.tres" id="art107_seam"]
+[ext_resource type="Material" path="res://assets/art/materials/art107_slice/rail_b.tres" id="art107_rail"]
+[ext_resource type="PackedScene" path="res://assets/art/models/art107_right_rails.glb" id="art107_rails"]
+
+[ext_resource type="PackedScene" path="res://assets/art/models/art107_right_wall_rebuild.glb" id="art107_stage_a"]
+[ext_resource type="PackedScene" path="res://assets/art/models/art109_right_wall_m4_steel.glb" id="art109_m4"]
+
+[ext_resource type="Texture2D" path="res://assets/art/models/art109_right_wall_m4_steel_art109_right_wall_m4_base_color.png" id="art109_m4_color"]
+
+[sub_resource type="StandardMaterial3D" id="M4_Steel_Front_Left"]
+resource_name = "M4 摄影钢板（前 / 左）"
+cull_mode = 2
+albedo_texture = ExtResource("art109_m4_color")
+roughness = 0.85
+texture_filter = 3
+uv1_scale = Vector3(1.1106840, 1.1106840, 1)
+uv1_offset = Vector3(0.495264, -0.3713162, 0)
+
+[sub_resource type="StandardMaterial3D" id="M4_Steel_Rear"]
+resource_name = "M4 摄影钢板（后）"
+cull_mode = 2
+albedo_texture = ExtResource("art109_m4_color")
+roughness = 0.85
+texture_filter = 3
+uv1_scale = Vector3(-1.1106840, 1.1106840, 1)
+uv1_offset = Vector3(0.495264, -0.3713162, 0)
 
 [node name="舱壁金属面板V2" type="Node3D"]
 
@@ -12,129 +40,152 @@
 
 [node name="Panel_Front_01" parent="墙板模型/CabinWallPanelsV2" index="14"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Front_Left")
 
 [node name="Panel_Front_02" parent="墙板模型/CabinWallPanelsV2" index="15"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Front_Left")
 
 [node name="Panel_Front_03" parent="墙板模型/CabinWallPanelsV2" index="16"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Front_Left")
 
 [node name="Seam_Front_01" parent="墙板模型/CabinWallPanelsV2" index="26"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Seam_Front_02" parent="墙板模型/CabinWallPanelsV2" index="27"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Top_Front" parent="墙板模型/CabinWallPanelsV2" index="34"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Bottom_Front" parent="墙板模型/CabinWallPanelsV2" index="0"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Panel_Left_01" parent="墙板模型/CabinWallPanelsV2" index="17"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Front_Left")
 
 [node name="Panel_Left_02" parent="墙板模型/CabinWallPanelsV2" index="18"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Front_Left")
 
 [node name="Panel_Left_03" parent="墙板模型/CabinWallPanelsV2" index="19"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Front_Left")
 
 [node name="Seam_Left_01" parent="墙板模型/CabinWallPanelsV2" index="28"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Seam_Left_02" parent="墙板模型/CabinWallPanelsV2" index="29"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Top_Left" parent="墙板模型/CabinWallPanelsV2" index="35"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Bottom_Left" parent="墙板模型/CabinWallPanelsV2" index="1"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Panel_Rear_01" parent="墙板模型/CabinWallPanelsV2" index="20"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Rear")
 
 [node name="Panel_Rear_02" parent="墙板模型/CabinWallPanelsV2" index="21"]
 layers = 1
-material_override = ExtResource("replacement")
+material_override = SubResource("M4_Steel_Rear")
 
 [node name="Panel_Rear_03" parent="墙板模型/CabinWallPanelsV2" index="22"]
 layers = 1
-material_override = ExtResource("main")
+material_override = SubResource("M4_Steel_Rear")
 
 [node name="Seam_Rear_01" parent="墙板模型/CabinWallPanelsV2" index="30"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Seam_Rear_02" parent="墙板模型/CabinWallPanelsV2" index="31"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Top_Rear" parent="墙板模型/CabinWallPanelsV2" index="36"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Bottom_Rear" parent="墙板模型/CabinWallPanelsV2" index="2"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Panel_Right_01" parent="墙板模型/CabinWallPanelsV2" index="23"]
+visible = false
 layers = 1
-material_override = ExtResource("main")
+material_override = ExtResource("art107_wall")
 
 [node name="Panel_Right_02" parent="墙板模型/CabinWallPanelsV2" index="24"]
+visible = false
 layers = 1
 material_override = ExtResource("main")
 
 [node name="Panel_Right_03" parent="墙板模型/CabinWallPanelsV2" index="25"]
+visible = false
 layers = 1
 material_override = ExtResource("replacement")
 
 [node name="Seam_Right_01" parent="墙板模型/CabinWallPanelsV2" index="32"]
+visible = false
 layers = 1
-material_override = ExtResource("trim")
+material_override = ExtResource("art107_seam")
 
 [node name="Seam_Right_02" parent="墙板模型/CabinWallPanelsV2" index="33"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Top_Right" parent="墙板模型/CabinWallPanelsV2" index="37"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Bottom_Right" parent="墙板模型/CabinWallPanelsV2" index="3"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Corner_-1_-1" parent="墙板模型/CabinWallPanelsV2" index="4"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Corner_-1_1" parent="墙板模型/CabinWallPanelsV2" index="5"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Corner_1_-1" parent="墙板模型/CabinWallPanelsV2" index="6"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
 [node name="Corner_1_1" parent="墙板模型/CabinWallPanelsV2" index="7"]
+visible = false
 layers = 1
 material_override = ExtResource("trim")
 
@@ -155,11 +206,33 @@ layers = 1
 material_override = ExtResource("fastener")
 
 [node name="Fastener_Right_05" parent="墙板模型/CabinWallPanelsV2" index="12"]
+visible = false
 layers = 1
 material_override = ExtResource("fastener")
 
 [node name="Fastener_Right_06" parent="墙板模型/CabinWallPanelsV2" index="13"]
+visible = false
 layers = 1
 material_override = ExtResource("fastener")
 
+
+[node name="右墙局部收边" parent="." instance=ExtResource("art107_rails")]
+visible = false
+
+[node name="Top_Right" parent="右墙局部收边" index="0"]
+surface_material_override/0 = ExtResource("trim")
+surface_material_override/1 = ExtResource("art107_rail")
+
+[node name="Bottom_Right" parent="右墙局部收边" index="1"]
+surface_material_override/0 = ExtResource("trim")
+surface_material_override/1 = ExtResource("art107_rail")
+
+[node name="右舱壁蓝灰钢板" type="Node3D" parent="."]
+
+[node name="旧版右舱壁" parent="右舱壁蓝灰钢板" instance=ExtResource("art107_stage_a")]
+visible = false
+
+[node name="摄影钢板右舱壁" parent="右舱壁蓝灰钢板" instance=ExtResource("art109_m4")]
+
+[editable path="右墙局部收边"]
 [editable path="墙板模型"]

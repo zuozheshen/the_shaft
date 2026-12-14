@@ -31,10 +31,10 @@ func run(t: Variant, tree: SceneTree) -> void:
 			interaction._quantize_navigation_direction(Vector2(0.56, 0.2)))
 	_assert_station_reachable(t, interaction, &"main_console", [
 		&"open_door", &"close_door", &"excerpt_current_call",
-		&"select_camera_01", &"select_camera_02",
+		&"toggle_camera",
 	])
 	interaction._set_hovered_hotspot(
-			_hotspot_for_action(interaction, &"select_camera_01"))
+			_hotspot_for_action(interaction, &"toggle_camera"))
 	cabin._is_turning = true
 	interaction._on_turn_started(CabinViewController3D.FacingDirection.LEFT_CONSOLE, "左操作台")
 	t.assert_equal("手柄 / 转向开始清除原台焦点", null, interaction._hovered_hotspot)
@@ -47,7 +47,7 @@ func run(t: Variant, tree: SceneTree) -> void:
 	t.assert_true("手柄 / 转向结束可重建当前台焦点",
 			interaction._hovered_hotspot != null)
 
-	var mouse_hotspot := _hotspot_for_action(interaction, &"select_camera_01")
+	var mouse_hotspot := _hotspot_for_action(interaction, &"toggle_camera")
 	interaction._set_hovered_hotspot(mouse_hotspot)
 	interaction._input_mode = CabinInteractionController3D.InputMode.MOUSE
 	interaction._switch_to_gamepad_mode()
@@ -193,13 +193,16 @@ func _test_right_console(
 		await manager.elevator_movement_completed
 	_turn_to(cabin, CabinViewController3D.FacingDirection.MAIN_CONSOLE)
 	interaction._switch_to_gamepad_mode()
-	for action in [&"select_camera_01", &"select_camera_02"]:
-		interaction._set_hovered_hotspot(_hotspot_for_action(interaction, action))
-		t.assert_true("手柄 / A 操作主台 " + action,
-				interaction._handle_gamepad_confirm())
 	var console := router.get_main_interface()
-	t.assert_equal("手柄 / 主台 CAM 02 经焦点切换", 1,
-			console.get_current_camera_index())
+	var previous := console.get_current_camera_index()
+	var selector := _hotspot_for_action(interaction, &"toggle_camera")
+	interaction._set_hovered_hotspot(selector)
+	var lever := selector.get_node(selector.hover_mesh_paths[1]) as MeshInstance3D
+	t.assert_equal("手柄 / CAM 焦点贴合旋钮", selector.hover_overlay, lever.material_overlay)
+	t.assert_true("手柄 / A 切到另一个监控机位", interaction._handle_gamepad_confirm())
+	t.assert_equal("手柄 / 主台 CAM 档位交替", 1 - previous, console.get_current_camera_index())
+	t.assert_true("手柄 / 同一焦点再次确认", interaction._handle_gamepad_confirm())
+	t.assert_equal("手柄 / CAM 切回原机位", previous, console.get_current_camera_index())
 	interaction._set_hovered_hotspot(_hotspot_for_action(interaction, &"open_door"))
 	t.assert_true("手柄 / A 操作主台开门", interaction._handle_gamepad_confirm())
 	t.assert_true("手柄 / 主台开门进入接乘状态", manager.is_cabin_door_open())

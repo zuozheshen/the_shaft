@@ -88,57 +88,24 @@ func run(t: Variant, tree: SceneTree) -> void:
 	t.assert_true("主台 / 无悬浮通讯", main.find_child("FloatingCommUI", true, false) == null)
 	var microphone_label := microphone.get_node("设备标识") as Label3D
 	t.assert_false("主台 / 大号 MIC 标识不再显示", microphone_label.visible)
-	for device_name in ["CAM01热点", "CAM02热点", "COMM指示灯", "DOOR指示灯", "FAULT指示灯"]:
-		var device := surface_root.get_node(device_name) as Node3D
-		t.assert_true("主台 / 斜面设备局部旋转归零 " + device_name,
-				device.transform.basis.is_equal_approx(Basis.IDENTITY))
-		# 指示灯可按台面和控件体积避让；CAM 热点仍保持原来的公共局部平面。
-		if device_name in ["CAM01热点", "CAM02热点"]:
-			t.assert_true("主台 / 斜面设备落在公共局部平面 " + device_name,
-					is_zero_approx(device.position.y))
-		var label := device.find_child("标识", true, false) as Label3D
-		t.assert_true("主台 / 斜面设备文字与旧控件朝向一致 " + device_name,
-				label.global_transform.basis.is_equal_approx(microphone_label.global_transform.basis))
-	for camera_name in ["CAM01热点", "CAM02热点"]:
-		var camera_hotspot := surface_root.get_node(camera_name) as InteractionHotspot3D
-		var collision := camera_hotspot.get_node("CollisionShape3D") as CollisionShape3D
-		var visual := camera_hotspot.get_node("视觉/方形按钮") as Node3D
-		t.assert_true("主台 / CAM 外形与碰撞使用同一斜面朝向 " + camera_name,
-				collision.global_transform.basis.orthonormalized().is_equal_approx(
-					visual.global_transform.basis.orthonormalized()))
-	var cam_01 := surface_root.get_node("CAM01热点") as InteractionHotspot3D
-	var cam_02 := surface_root.get_node("CAM02热点") as InteractionHotspot3D
-	_assert_shared_button_meshes(t, cam_01.get_node("视觉/方形按钮"),
-			cam_02.get_node("视觉/方形按钮"), "CAM")
-	var cam_01_label := cam_01.find_child("标识", true, false) as Label3D
-	var cam_02_label := cam_02.find_child("标识", true, false) as Label3D
-	t.assert_true("主台 / 共用 CAM 外形仍保留独立标识",
-			cam_01_label != cam_02_label and cam_01_label.text != cam_02_label.text)
-	for camera_hotspot in [cam_01, cam_02]:
-		var marker := camera_hotspot.get_node("交互反馈/选中背光") as Node3D
-		t.assert_true("主台 / CAM 原选中路径不再显示下方横条",
-				not marker is MeshInstance3D
-				and marker.find_children("*", "MeshInstance3D", true, false).is_empty())
-	for part in ["交互反馈/悬停高亮"]:
-		var first := cam_01.get_node(part) as MeshInstance3D
-		var second := cam_02.get_node(part) as MeshInstance3D
-		t.assert_true("主台 / CAM 原有反馈保持独立 " + part,
-				first.mesh != second.mesh and first.mesh.surface_get_material(0) != second.mesh.surface_get_material(0))
-	var open_button := main.find_child("开门热点", true, false).get_node("开门视觉/大型按钮")
-	var close_button := main.find_child("关门热点", true, false).get_node("关门视觉/大型按钮")
-	_assert_shared_button_meshes(t, open_button, close_button, "DOOR")
-	var open_caps := open_button.get_node("按钮按压轴/按钮帽模型").find_children("*", "MeshInstance3D", true, false)
-	var close_caps := close_button.get_node("按钮按压轴/按钮帽模型").find_children("*", "MeshInstance3D", true, false)
-	# e46053c 正式素材的两枚按钮帽共用灰色材质；颜色验收不再断言旧配色。
-	var door_materials_valid := not open_caps.is_empty() and open_caps.size() == close_caps.size()
-	for index in mini(open_caps.size(), close_caps.size()):
-		var open_material := (open_caps[index] as MeshInstance3D).get_active_material(0) as StandardMaterial3D
-		var close_material := (close_caps[index] as MeshInstance3D).get_active_material(0) as StandardMaterial3D
-		door_materials_valid = door_materials_valid and open_material != null and close_material != null
-	t.assert_true("主台 / 两枚门按钮帽保留有效材质", door_materials_valid)
+	var asset := main.find_child("摄影主台", true, false) as Node3D
+	var selector := surface_root.get_node("摄像头切换热点") as InteractionHotspot3D
+	var selector_shape := selector.get_node("CollisionShape3D") as CollisionShape3D
+	var selector_model := asset.get_node("cam") as Node3D
+	var selector_axis := asset.get_node("cam/cam_axis") as Node3D
+	var initial_angle := selector_axis.rotation.y
+	t.assert_equal("主台 / 摄像头只有一个切换热点", 1,
+			cabin.find_children("摄像头切换热点", "Area3D", true, false).size())
+	t.assert_equal("主台 / 旋钮使用同一个切换动作", &"toggle_camera", selector.get_action_id())
+	t.assert_true("主台 / 旋钮与热点沿同一安装面",
+			selector_shape.global_transform.basis.y.is_equal_approx(selector_model.global_transform.basis.y))
+	for lamp_name in ["COMM指示灯", "DOOR指示灯", "FAULT指示灯"]:
+		var label := surface_root.get_node(lamp_name).find_child("标识", true, false) as Label3D
+		t.assert_false("主台 / 原指示灯文字隐藏 " + lamp_name, label.visible)
 	await tree.physics_frame
 	var player := cabin.get_node("玩家视角/摄像机旋转轴/玩家摄像机") as Camera3D
-	var model := microphone.find_child("固定调度麦克风") as Node3D
+	var model := asset.get_node("comm") as Node3D
+	var actual_excerpt := asset.get_node("excerpt/excerpt_axis/excerpt_cap") as MeshInstance3D
 	var excerpt := microphone.get_node("摘录热点") as InteractionHotspot3D
 	var excerpt_count := 0
 	for candidate: Node in cabin.find_children("*", "Area3D", true, false):
@@ -146,39 +113,43 @@ func run(t: Variant, tree: SceneTree) -> void:
 			excerpt_count += 1
 	t.assert_equal("主台 / 只保留一个摘录动作热点", 1, excerpt_count)
 	t.assert_false("主台 / 原独立摘录键和铭牌已经移除", surface_root.has_node("摘录热点"))
-	for local_point in [Vector3(0, 0.050, 0.041), Vector3(0.063, 0.050, 0.020),
-			Vector3(-0.063, 0.050, 0.062)]:
-		t.assert_equal("主台 / 浅灰方块中心和边缘可独立命中 " + str(local_point), excerpt,
-				interaction._raycast_hotspot(player.unproject_position(model.to_global(local_point))))
-	for local_point in [Vector3.ZERO, Vector3(0.108, 0.047, 0.041),
-			Vector3(0, 0.14, -0.070), Vector3(0, 0.25, -0.067)]:
-		t.assert_true("主台 / 方块之外不会触发摘录 " + str(local_point),
-				interaction._raycast_hotspot(player.unproject_position(model.to_global(local_point))) != excerpt)
+	var cap_bounds := actual_excerpt.mesh.get_aabb()
+	var cap_center := cap_bounds.get_center()
+	for off in [-0.28, 0.0, 0.28]:
+		var tap := actual_excerpt.to_global(cap_center + Vector3.RIGHT * cap_bounds.size.x * off)
+		t.assert_equal("主台 / 摘录实体帽可独立命中 " + str(off), excerpt,
+				interaction._raycast_hotspot(player.unproject_position(tap)))
+	var base := asset.get_node("comm/comm_base") as MeshInstance3D
+	var outside := base.to_global(base.mesh.get_aabb().get_center() + Vector3.LEFT * 0.065)
+	t.assert_true("主台 / 麦克风底座不会触发摘录",
+			interaction._raycast_hotspot(player.unproject_position(outside)) != excerpt)
 	var old_excerpt := surface_root.to_global(Vector3(-1.10, 0, 0.025))
 	t.assert_true("主台 / 旧摘录位置不再命中", interaction._raycast_hotspot(
 			player.unproject_position(old_excerpt)) != excerpt)
 	var feedback := excerpt.get_node("按压反馈") as ConsoleButtonVisualScript
 	var axis := feedback.get_node(feedback.press_axis_path) as Node3D
-	var outline := excerpt.get_node(excerpt.hover_visual_path) as Node3D
 	var model_before := model.global_transform
-	excerpt.set_hovered(true)
-	t.assert_true("主台 / 小方块显示局部高亮", outline.visible)
+	_assert_hover(t, excerpt, [actual_excerpt])
 	interaction._execute_action(excerpt.get_action_id())
-	await tree.create_timer(feedback.press_down_duration * 0.5).timeout
-	t.assert_true("主台 / 摘录信号驱动局部反馈且麦克风静止",
-			axis.position.y < 0.0 and model.global_transform.is_equal_approx(model_before))
-	excerpt.set_hovered(false)
-	t.assert_false("主台 / 离开方块收起局部高亮", outline.visible)
-	for name in ["CAM01热点", "CAM02热点", "开门热点", "关门热点"]:
+	var press: Tween = feedback._press_tween
+	t.assert_true("主台 / 摘录信号触发按压", press != null)
+	if press != null:
+		press.pause()
+		press.custom_step(feedback.press_down_duration)
+		t.assert_true("主台 / 摘录信号驱动局部反馈且麦克风静止",
+				axis.position.y < 0.0 and model.global_transform.is_equal_approx(model_before))
+		press.custom_step(feedback.press_return_duration + 0.01)
+	for name in ["摄像头切换热点", "开门热点", "关门热点"]:
 		var hotspot := main.find_child(name, true, false) as InteractionHotspot3D
 		var shape := hotspot.get_node("CollisionShape3D") as CollisionShape3D
 		t.assert_equal("主台 / 实体碰撞可射线命中 " + name, hotspot,
 				interaction._raycast_hotspot(player.unproject_position(shape.global_position)))
-
-	await _test_button_feedback(t, tree, main, interaction, console, manager)
+	_assert_hover(t, selector, [asset.get_node("cam/cam_axis/cam_hub"),
+			asset.get_node("cam/cam_axis/cam_lever")])
+	_test_button_feedback(t, main, interaction, console, manager)
 	var phase := manager.get_case_phase()
 	for index in [1, 0]:
-		_action(main, interaction, "CAM0%d热点" % (index + 1))
+		_action(main, interaction, "摄像头切换热点")
 		var anchor := cabin.get_node("监控摄影棚定位/监控测试摄影棚/摄像机锚点/" +
 				("舱内摄像机锚点" if index == 0 else "门外摄像机锚点")) as Marker3D
 		var passenger_anchor := stage.get_node(
@@ -198,13 +169,8 @@ func run(t: Variant, tree: SceneTree) -> void:
 			t.assert_true("主台 / CAM02 位于关闭门扇外侧",
 					door.to_local(anchor.global_position).z < -door_half_depth)
 		t.assert_equal("主台 / CAM 不改变阶段", phase, manager.get_case_phase())
-		t.assert_equal("主台 / CAM 原选择标记", index == 0,
-				(presentation.get_node(presentation.cam_01_backlight_path) as Node3D).visible)
-		t.assert_equal("主台 / CAM02 原选择标记", index == 1,
-				(presentation.get_node(presentation.cam_02_backlight_path) as Node3D).visible)
-		_assert_camera_cap_selection(t,
-				(cam_01 if index == 0 else cam_02).get_node("视觉/方形按钮"),
-				(cam_02 if index == 0 else cam_01).get_node("视觉/方形按钮"), index)
+		t.assert_true("主台 / 实体旋钮转到对应档位 " + str(index),
+				is_equal_approx(selector_axis.rotation.y, initial_angle + deg_to_rad(70.0 * index)))
 	console.request_select_camera(99)
 	t.assert_equal("主台 / 无效机位不改变选择", 0, console.get_current_camera_index())
 	t.assert_false("主台 / 无效机位不触发 FAULT", fault.visible)
@@ -216,7 +182,7 @@ func run(t: Variant, tree: SceneTree) -> void:
 	screen.mesh = quad
 	quad.size *= 0.95
 	var size_before := quad.size
-	_action(main, interaction, "CAM02热点")
+	_action(main, interaction, "摄像头切换热点")
 	t.assert_true("主台 / 状态刷新保留手调 Transform", screen.transform == transform_before)
 	t.assert_equal("主台 / 状态刷新保留手调 Mesh", size_before, quad.size)
 
@@ -245,7 +211,7 @@ func run(t: Variant, tree: SceneTree) -> void:
 		var animation := door.get_animation_player()
 		var animation_position := animation.current_animation_position
 		phase = manager.get_case_phase()
-		_action(main, interaction, "CAM01热点")
+		_action(main, interaction, "摄像头切换热点")
 		t.assert_equal("主台 / CAM 不重播门动画", animation_position, animation.current_animation_position)
 		t.assert_equal("主台 / CAM 不改登舱阶段", phase, manager.get_case_phase())
 		_action(main, interaction, "关门热点")
@@ -253,7 +219,7 @@ func run(t: Variant, tree: SceneTree) -> void:
 				console.rejection_toast.visible and not fault.visible and manager.is_cabin_door_open())
 		animation.advance(2.0)
 		var passenger_tween := stage._passenger_movement_tween
-		_action(main, interaction, "CAM02热点")
+		_action(main, interaction, "摄像头切换热点")
 		t.assert_equal("主台 / CAM 保留登舱 Tween", passenger_tween, stage._passenger_movement_tween)
 		await _settle(stage, tree)
 		t.assert_equal("主台 / 乘客完成登舱", MonitorStageController3D.PassengerPresentationState.CABIN,
@@ -297,93 +263,50 @@ func _assert_status_layout(t: Variant, status: Label, viewport: SubViewport, con
 			and status.get_rect().end.y <= viewport.size.y)
 
 
-func _assert_shared_button_meshes(t: Variant, first: Node3D, second: Node3D, label: String) -> void:
-	t.assert_true("主台 / " + label + " 复用同一按钮场景",
-			not first.scene_file_path.is_empty() and first.scene_file_path == second.scene_file_path)
-	# 只读稳定 wrapper；不把 GLB 的内部对象名变成接线契约。
-	for part in ["固定安装框", "按钮按压轴/按钮帽模型"]:
-		var first_meshes := first.get_node(part).find_children("*", "MeshInstance3D", true, false)
-		var second_meshes := second.get_node(part).find_children("*", "MeshInstance3D", true, false)
-		t.assert_true("主台 / " + label + " 共用部件存在 " + part, not first_meshes.is_empty())
-		t.assert_equal("主台 / " + label + " 共用部件 Mesh 数量 " + part,
-				first_meshes.size(), second_meshes.size())
-		for index in mini(first_meshes.size(), second_meshes.size()):
-			t.assert_equal("主台 / " + label + " 共用 Mesh " + part + str(index),
-					(first_meshes[index] as MeshInstance3D).mesh,
-					(second_meshes[index] as MeshInstance3D).mesh)
+func _assert_hover(t: Variant, hotspot: InteractionHotspot3D, meshes: Array) -> void:
+	var overlays := []
+	for mesh: MeshInstance3D in meshes:
+		overlays.append(mesh.material_overlay)
+	hotspot.set_hovered(true)
+	for mesh: MeshInstance3D in meshes:
+		t.assert_equal("高光 / 只贴合实体 " + String(mesh.name), hotspot.hover_overlay, mesh.material_overlay)
+	hotspot.set_hover_visual_enabled(false)
+	for i in meshes.size():
+		t.assert_equal("高光 / 暂时压制恢复原材质", overlays[i], meshes[i].material_overlay)
+	hotspot.set_hover_visual_enabled(true)
+	for mesh: MeshInstance3D in meshes:
+		t.assert_equal("高光 / 恢复当前悬停意图", hotspot.hover_overlay, mesh.material_overlay)
+	hotspot.set_hovered(false)
+	for i in meshes.size():
+		t.assert_equal("高光 / 离开后恢复原材质", overlays[i], meshes[i].material_overlay)
 
 
-func _assert_camera_cap_selection(t: Variant, selected: Node3D, unselected: Node3D,
-		camera_index: int) -> void:
-	# 从 Godot 自有帽 mount 读取实际材质，不把 GLB 内部对象名当成业务契约。
-	var selected_caps := selected.get_node("按钮按压轴/按钮帽模型").find_children(
-			"*", "MeshInstance3D", true, false)
-	var unselected_caps := unselected.get_node("按钮按压轴/按钮帽模型").find_children(
-			"*", "MeshInstance3D", true, false)
-	t.assert_true("主台 / CAM 选择显示在实际按钮帽 " + str(camera_index),
-			not selected_caps.is_empty() and not unselected_caps.is_empty())
-	if selected_caps.is_empty() or unselected_caps.is_empty():
-		return
-	var lit := (selected_caps[0] as MeshInstance3D).get_active_material(0) as StandardMaterial3D
-	var dark := (unselected_caps[0] as MeshInstance3D).get_active_material(0) as StandardMaterial3D
-	t.assert_true("主台 / CAM 帽选择使用独立可配置材质", lit != null and dark != null and lit != dark)
-	if lit == null or dark == null:
-		return
-	var lit_color := lit.albedo_color
-	var dark_color := dark.albedo_color
-	t.assert_true("主台 / 所选 CAM 帽比另一帽更亮 " + str(camera_index),
-			lit_color.r + lit_color.g + lit_color.b > dark_color.r + dark_color.g + dark_color.b)
-	t.assert_true("主台 / 所选 CAM 帽内部发光，未选中帽保持暗态 " + str(camera_index),
-			lit.emission_enabled and lit.emission_energy_multiplier > 0.0
-			and lit.emission.r + lit.emission.g + lit.emission.b > 0.0 and not dark.emission_enabled)
-
-
-func _test_button_feedback(t: Variant, tree: SceneTree, main: Node,
+func _test_button_feedback(t: Variant, main: Node,
 		interaction: CabinInteractionController3D, console: ConsoleInterface,
 		manager: DemoFlowManager) -> void:
-	var mounts := {
-		"CAM01热点": "视觉/方形按钮", "CAM02热点": "视觉/方形按钮",
-		"开门热点": "开门视觉/大型按钮", "关门热点": "关门视觉/大型按钮",
-	}
-	var buttons: Array[ConsoleButtonVisualScript] = []
-	var rest_positions: Array[Vector3] = []
-	var initial_wait := 0.0
-	for hotspot_name: String in mounts:
-		var button := main.find_child(hotspot_name, true, false).get_node(mounts[hotspot_name]) as ConsoleButtonVisualScript
-		buttons.append(button)
-		rest_positions.append((button.get_node(button.press_axis_path) as Node3D).position)
-		initial_wait = maxf(initial_wait, button.press_down_duration + button.press_return_duration)
-	await tree.create_timer(initial_wait + 0.05).timeout
 	var phase_before := manager.get_case_phase()
 	var camera_before := console.get_current_camera_index()
-	var index := 0
-	for hotspot_name: String in mounts:
-		var button := buttons[index]
-		var axis := button.get_node(button.press_axis_path) as Node3D
-		var frame := button.get_node("固定安装框") as Node3D
+	var player := main.find_child("玩家摄像机", true, false) as Camera3D
+	for hotspot_name in ["开门热点", "关门热点"]:
 		var hotspot := main.find_child(hotspot_name, true, false) as InteractionHotspot3D
+		var button := hotspot.get_node("摄影按钮按压") as ConsoleButtonVisualScript
+		var axis := button.get_node(button.press_axis_path) as Node3D
+		var frame := axis.get_parent_node_3d()
 		var collision := hotspot.get_node("CollisionShape3D") as CollisionShape3D
 		var frame_before := frame.global_transform
 		var hotspot_before := hotspot.global_transform
 		var collision_before := collision.global_transform
 		var action_before := hotspot.get_action_id()
-		var label := button.find_child(
-				"设备标识" if hotspot_name in ["开门热点", "关门热点"] else "标识", true, false) as Label3D
-		var label_before := label.global_transform if label != null else Transform3D.IDENTITY
-		t.assert_true("按压 / 功能文字属于固定铭牌 " + hotspot_name,
-				label != null and not axis.is_ancestor_of(label)
-				and axis.find_children("*", "Label3D", true, false).is_empty())
-		# 验证适配后帽的实际投影仍命中原热点，而不是只点击碰撞中心。
-		var cap_mesh := axis.get_node("按钮帽模型").find_children(
-				"*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-		var cap_center := cap_mesh.global_transform * cap_mesh.mesh.get_aabb().get_center()
-		var player := main.find_child("玩家摄像机", true, false) as Camera3D
-		t.assert_equal("按压 / 实际按钮帽仍命中原热点 " + hotspot_name,
-				hotspot, interaction._raycast_hotspot(player.unproject_position(cap_center)))
-		var rest := rest_positions[index]
-		t.assert_true("按压 / 初始静止 " + hotspot_name, axis.position.is_equal_approx(rest))
+		var cap := axis.get_child(0) as MeshInstance3D
+		_assert_hover(t, hotspot, [cap])
+		var cap_center := cap.to_global(cap.mesh.get_aabb().get_center())
+		t.assert_equal("按压 / 实际按钮帽可命中 " + hotspot_name, hotspot,
+				interaction._raycast_hotspot(player.unproject_position(cap_center)))
+		var rest := axis.position
 		button.play_press()
-		await tree.create_timer(button.press_down_duration * 0.5).timeout
+		var press: Tween = button._press_tween
+		press.pause()
+		press.custom_step(button.press_down_duration)
 		t.assert_true("按压 / 只有稳定轴沿局部法线下沉 " + hotspot_name,
 				axis.position.y < rest.y and is_equal_approx(axis.position.x, rest.x)
 				and is_equal_approx(axis.position.z, rest.z))
@@ -392,36 +315,15 @@ func _test_button_feedback(t: Variant, tree: SceneTree, main: Node,
 				and hotspot.global_transform.is_equal_approx(hotspot_before)
 				and collision.global_transform.is_equal_approx(collision_before)
 				and hotspot.get_action_id() == action_before)
-		t.assert_true("按压 / 面板铭牌文字保持静止 " + hotspot_name,
-				label != null and label.global_transform.is_equal_approx(label_before))
-		# 连续按压覆盖正在执行的 Tween，返回初始姿态而非累加位移。
 		button.play_press()
 		button.play_press()
-		await tree.create_timer(button.press_down_duration + button.press_return_duration + 0.05).timeout
+		press = button._press_tween
+		press.pause()
+		press.custom_step(button.press_down_duration + button.press_return_duration + 0.01)
 		t.assert_true("按压 / 连续按压无漂移并自动回位 " + hotspot_name,
 				axis.position.is_equal_approx(rest))
 		t.assert_true("按压 / 视觉调用不改变业务 " + hotspot_name,
 				manager.get_case_phase() == phase_before and console.get_current_camera_index() == camera_before)
-		index += 1
-	var cam_02 := buttons[1]
-	var cam_02_axis := cam_02.get_node(cam_02.press_axis_path) as Node3D
-	_action(main, interaction, "CAM02热点")
-	await tree.create_timer(cam_02.press_down_duration * 0.5).timeout
-	t.assert_true("按压 / 正式 CAM 选择触发视觉反馈", cam_02_axis.position.y < rest_positions[1].y)
-	await tree.create_timer(cam_02.press_down_duration + cam_02.press_return_duration + 0.05).timeout
-	_action(main, interaction, "CAM01热点")
-	cam_02.feedback_enabled = false
-	_action(main, interaction, "CAM02热点")
-	await tree.create_timer(cam_02.press_down_duration + cam_02.press_return_duration + 0.05).timeout
-	t.assert_true("按压 / 禁用视觉反馈仍正常切换 CAM",
-			cam_02_axis.position.is_equal_approx(rest_positions[1])
-			and console.get_current_camera_index() == 1 and manager.get_case_phase() == phase_before)
-	cam_02.feedback_enabled = true
-	_action(main, interaction, "CAM01热点")
-	await tree.create_timer(buttons[0].press_down_duration + buttons[0].press_return_duration + 0.05).timeout
-
-
-
 
 
 func _click(viewport: Viewport, position: Vector2) -> void:
@@ -509,11 +411,6 @@ func _test_visual_replacement(t: Variant, tree: SceneTree) -> void:
 	var mounts := main.find_children("视觉资产", "Node3D", true, false)
 	for part_name in ["麦克风视觉", "开门视觉", "关门视觉"]:
 		mounts.append(main.find_child(part_name, true, false))
-	for camera_name in ["CAM01热点", "CAM02热点"]:
-		var button := main.find_child(camera_name, true, false).get_node("视觉/方形按钮") as ConsoleButtonVisualScript
-		# 保留可选脚本但替换全部内部外形，同时覆盖空路径和不存在的按压轴。
-		button.press_axis_path = NodePath("") if camera_name == "CAM01热点" else NodePath("不存在的按压轴")
-		mounts.append(button)
 	for mount: Node3D in mounts:
 		for child: Node in mount.get_children():
 			mount.remove_child(child)
@@ -537,10 +434,10 @@ func _test_visual_replacement(t: Variant, tree: SceneTree) -> void:
 		if hotspot is InteractionHotspot3D:
 			t.assert_equal("美术解耦 / 热点碰撞保留 " + str(hotspot.get_action_id()), 1,
 					hotspot.find_children("*", "CollisionShape3D", false, false).size())
-	interaction._execute_action(&"select_camera_01")
-	t.assert_equal("美术解耦 / 空按压轴不阻断 CAM 命令", 0, console.get_current_camera_index())
-	interaction._execute_action(&"select_camera_02")
+	interaction._execute_action(&"toggle_camera")
 	t.assert_equal("美术解耦 / CAM 命令不依赖内部外形", 1, console.get_current_camera_index())
+	interaction._execute_action(&"toggle_camera")
+	t.assert_equal("美术解耦 / 单一 CAM 热点可切回", 0, console.get_current_camera_index())
 	interaction._execute_action(&"destination_digit_0")
 	interaction._execute_action(&"destination_digit_0")
 	interaction._execute_action(&"destination_digit_4")
