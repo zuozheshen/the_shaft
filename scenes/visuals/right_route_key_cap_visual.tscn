@@ -2,6 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://assets/art/models/art107_fit_digit_cap.glb" id="1_model"]
 
+[ext_resource type="Material" path="res://assets/art/materials/moulded_switches.tres" id="keys"]
+
 [node name="路线数字键视觉" type="Node3D"]
 
 [node name="Blender模型" parent="." instance=ExtResource("1_model")]
+
+[node name="Digit cap · recessed legend face" parent="Blender模型" index="1"]
+material_override = ExtResource("keys")
+
+[editable path="Blender模型"]

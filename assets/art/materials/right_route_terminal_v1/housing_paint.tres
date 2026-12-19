@@ -1,7 +1,9 @@
-[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
 
 [ext_resource type="Shader" path="res://assets/art/shaders/right_route_housing_paint.gdshader" id="1_paint"]
 [ext_resource type="Texture2D" path="res://assets/art/textures/right_route_terminal_v1/right_route_final_photo_atlas.png" id="2_atlas"]
+
+[ext_resource type="Texture2D" path="res://assets/art/models/art109_right_wall_m4_steel_art109_right_wall_m4_base_color.png" id="plate"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_grain"]
 seed = 107
@@ -19,6 +21,7 @@ noise = SubResource("FastNoiseLite_grain")
 [resource]
 resource_name = "Right Route Terminal · Painted Housing"
 shader = ExtResource("1_paint")
+shader_parameter/plate = ExtResource("plate")
 shader_parameter/photo_atlas = ExtResource("2_atlas")
 shader_parameter/paint_grain = SubResource("NoiseTexture2D_grain")
 shader_parameter/paint_roughness = 0.78

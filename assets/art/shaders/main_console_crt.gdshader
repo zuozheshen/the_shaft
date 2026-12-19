@@ -25,6 +25,16 @@ void fragment() {
         clamp(vignette_strength, 0.0, 0.15);
     vec3 video = feed * inside * (1.0 - line_darkening) * (1.0 - edge_darkening) *
         clamp(brightness, 0.9, 1.1);
+    // 玻璃反射只落在视频上沿，字幕按原像素最后合成。
+    vec2 glint = UV - vec2(0.689, 0.075) + VIEW.xy*0.083;
+    glint.y += 0.13 * glint.x - 0.27 * glint.x * glint.x;
+    float pair = abs(abs(glint.y) - 0.013);
+    float tubes = (1.0 - smoothstep(0.105, 0.152, abs(glint.x))) *
+        (1.0 - smoothstep(0.001, 0.009, pair));
+    float glass = 0.051 * tubes + 0.014 * exp(-dot(glint * vec2(4.0, 8.5), glint * vec2(4.0, 8.5)));
+    vec2 rim = min(UV,1.0-UV);
+    video *= 1.0-0.46*exp(-109.0*min(rim.x,rim.y));
+    video += vec3(0.92, 0.975, 1.0) * (glass + 0.0026) * inside;
     vec4 dialogue = texture(dialogue_texture, UV);
     ALBEDO = mix(video, dialogue.rgb, dialogue.a);
 }

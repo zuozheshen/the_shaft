@@ -3,18 +3,25 @@
 
 [ext_resource type="Script" path="res://scripts/presentation/passenger_visual_3d.gd" id="2_visual"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_riqys"]
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0, 0, 0, 0)
+[sub_resource type="Shader" id="shadow"]
+code = "shader_type spatial;
+render_mode unshaded, depth_draw_never, cull_disabled;
+void fragment() {
+    vec2 p = UV - vec2(0.5);
+    float ground = 1.0 - smoothstep(0.06, 0.5, length(p));
+    vec2 soles = vec2(abs(p.x) - 0.145, p.y);
+    float contact = 1.0 - smoothstep(0.025, 0.2, length(soles));
+    ALBEDO = vec3(0.009, 0.007, 0.005);
+    ALPHA = 0.46 * ground + 0.4 * contact;
+}"
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_bhunq"]
-material = SubResource("StandardMaterial3D_riqys")
-top_radius = 0.28
-bottom_radius = 0.28
-height = 0.01
-radial_segments = 32
+[sub_resource type="ShaderMaterial" id="shadow_material"]
+render_priority = -1
+shader = SubResource("shadow")
+
+[sub_resource type="PlaneMesh" id="shadow_plane"]
+material = SubResource("shadow_material")
+size = Vector2(0.86, 0.52)
 
 [node name="乘客视觉3D" type="Node3D" unique_id=621543251]
 script = ExtResource("2_visual")
@@ -34,7 +41,8 @@ texture_filter = 0
 [node name="接触阴影" type="MeshInstance3D" parent="." unique_id=1462370943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
 layers = 2
-mesh = SubResource("CylinderMesh_bhunq")
+cast_shadow = 0
+mesh = SubResource("shadow_plane")
 
 [node name="对话焦点" type="Marker3D" parent="." unique_id=1302443480]
 unique_name_in_owner = true

@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/models/main_console_photographic_deck_2048_body_diffuse_1024.png" id="body"]
+
+[sub_resource type="Shader" id="moulding"]
+code = "shader_type spatial;
+#include \"res://assets/art/shaders/cabin_tubes.gdshaderinc\"
+uniform sampler2D photo : source_color, filter_linear_mipmap_anisotropic;
+instance uniform bool bezel = false;
+varying vec3 p;
+varying vec3 slope;
+void vertex() {
+    p = VERTEX;
+    slope = mat3(MODELVIEW_MATRIX) * vec3(p.x,0.0,p.z);
+}
+void fragment() {
+    float r = length(p.xz);
+    float face = smoothstep(0.021,0.031,p.y);
+    vec3 color = texture(photo,UV).rgb;
+    if (bezel) {
+        // 钢圈内的橡胶套压暗，最外缘受光。
+        float collar = smoothstep(0.056,0.061,r);
+        ALBEDO = color * mix(0.34,0.85,collar);
+        METALLIC = 0.33*collar;
+        SPECULAR = 0.42;
+        ROUGHNESS = 0.78-0.326*collar;
+        EMISSION = tube_reflection(INV_VIEW_MATRIX,VERTEX,NORMAL,VIEW,0.32)*collar*0.137;
+    } else {
+        NORMAL = normalize(NORMAL + slope*3.92*face);
+        ALBEDO = color * (0.58 + 0.31*face);
+        SPECULAR = 0.255;
+        ROUGHNESS = 0.48 - face*0.104;
+        EMISSION = tube_reflection(INV_VIEW_MATRIX,VERTEX,NORMAL,VIEW,ROUGHNESS)*0.075;
+    }
+}"
+
+[resource]
+shader = SubResource("moulding")
+shader_parameter/photo = ExtResource("body")

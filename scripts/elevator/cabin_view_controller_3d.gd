@@ -215,7 +215,7 @@ func refresh_operation_hint() -> void:
 
 
 func get_operation_hint() -> String:
-	return "%s/%s 或 LB/RB 转向　十字键/左摇杆选择　A 确认　右摇杆滚动　%s/View 核验　Esc/Menu 设置" % [
+	return "%s/%s 转向　%s 核验　Esc 设置" % [
 		_key_label(TURN_LEFT_ACTION), _key_label(TURN_RIGHT_ACTION),
 		_key_label(&"verification_terminal_toggle")]
 

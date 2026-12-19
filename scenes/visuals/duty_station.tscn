@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/models/duty_station.glb" id="station"]
+[ext_resource type="PackedScene" path="res://assets/art/models/dispatch_receiver.glb" id="receiver"]
+[ext_resource type="Texture2D" path="res://assets/art/models/art109_right_wall_m4_steel_art109_right_wall_m4_base_color.png" id="scratches"]
+[ext_resource type="Material" path="res://assets/art/materials/station_enamel.tres" id="paint"]
+
+[sub_resource type="Shader" id="handset"]
+code = "shader_type spatial;
+#include \"res://assets/art/shaders/cabin_tubes.gdshaderinc\"
+uniform sampler2D grain : source_color, filter_linear_mipmap;
+varying vec3 p;
+void vertex() {
+    p = VERTEX;
+}
+void fragment() {
+    vec2 uv = vec2(p.x+0.61*p.z,p.y)*vec2(1.83,1.21)+vec2(0.373,0.392);
+    float streak = clamp(2.23*(texture(grain,uv).r-0.102),-0.38,0.56);
+    float polished = (1.0-smoothstep(0.087,0.15,abs(p.y))) * smoothstep(0.052,0.094,p.z);
+    ALBEDO = vec3(0.056,0.024,0.014)*(1.0+streak+0.23*polished);
+    ROUGHNESS = 0.351 + 0.14*streak - 0.107*polished;
+    SPECULAR = 0.42;
+    float fresnel = pow(1.0-clamp(dot(VIEW,NORMAL),0.0,1.0),3.0);
+    EMISSION = tube_reflection(INV_VIEW_MATRIX,VERTEX,NORMAL,VIEW,ROUGHNESS) * (0.161+0.13*fresnel);
+    EMISSION += fresnel * vec3(0.021,0.018,0.017);
+}"
+
+[sub_resource type="ShaderMaterial" id="bakelite"]
+shader = SubResource("handset")
+shader_parameter/grain = ExtResource("scratches")
+
+[node name="值守间装配" type="Node3D"]
+
+[node name="机务" parent="." instance=ExtResource("station")]
+
+[node name="Canopy" parent="机务" index="0"]
+material_override = ExtResource("paint")
+cast_shadow = 0
+
+[node name="Trunking" parent="机务" index="1"]
+material_override = ExtResource("paint")
+
+[node name="Console" parent="机务" index="2"]
+material_override = ExtResource("paint")
+
+[node name="Archive" parent="机务" index="3"]
+material_override = ExtResource("paint")
+
+[node name="Routing" parent="机务" index="4"]
+material_override = ExtResource("paint")
+
+[node name="Landing" parent="机务" index="5"]
+material_override = ExtResource("paint")
+
+[node name="调度电话听筒" parent="." instance=ExtResource("receiver")]
+position = Vector3(1.458, 1.475, -1.15)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Dispatch receiver" parent="调度电话听筒" index="0"]
+surface_material_override/0 = SubResource("bakelite")
+
+[editable path="机务"]
+[editable path="调度电话听筒"]

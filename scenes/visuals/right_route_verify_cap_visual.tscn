@@ -2,6 +2,14 @@
 
 [ext_resource type="PackedScene" path="res://assets/art/models/art107_fit_archive_cap.glb" id="1_model"]
 
+[ext_resource type="Material" path="res://assets/art/materials/moulded_switches.tres" id="keys"]
+
 [node name="路线验证键视觉" type="Node3D"]
 
 [node name="Blender模型" parent="." instance=ExtResource("1_model")]
+
+[node name="Archive cap · broad push button" parent="Blender模型" index="0"]
+material_override = ExtResource("keys")
+instance_shader_parameters/half_size = Vector2(0.179, 0.078)
+
+[editable path="Blender模型"]

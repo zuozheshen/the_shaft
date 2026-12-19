@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://d24sotn8npq7j"]
 
+[ext_resource type="PackedScene" path="res://assets/art/models/passenger_cladding.glb" id="cladding"]
+[ext_resource type="Material" path="res://assets/art/materials/station_enamel.tres" id="paint"]
 [ext_resource type="Script" uid="uid://d1fwxlb7fey8r" path="res://scripts/presentation/elevator_door_visual_3d.gd" id="1_door"]
 [ext_resource type="AudioStream" uid="uid://bh8kdffy8i1hx" path="res://assets/audio/sfx/cabin/door_open.wav" id="door_open_sound"]
 [ext_resource type="AudioStream" uid="uid://upnagy6dcadb" path="res://assets/audio/sfx/cabin/door_close.wav" id="door_close_sound"]
@@ -186,3 +188,52 @@ mesh = SubResource("66_rework_right_center")
 position = Vector3(-0.483, 0, 0.0419)
 layers = 2
 mesh = SubResource("66_rework_right_fold")
+
+[node name="客梯面板" parent="门扇根/左门扇动画根" instance=ExtResource("cladding")]
+
+[node name="Port" parent="门扇根/左门扇动画根/客梯面板" index="0"]
+layers = 2
+material_override = ExtResource("paint")
+instance_shader_parameters/spill = 0.155
+
+[node name="Starboard" parent="门扇根/左门扇动画根/客梯面板" index="1"]
+layers = 2
+visible = false
+
+[node name="Jambs" parent="门扇根/左门扇动画根/客梯面板" index="2"]
+layers = 2
+visible = false
+
+[node name="客梯面板" parent="门扇根/右门扇动画根" instance=ExtResource("cladding")]
+
+[node name="Port" parent="门扇根/右门扇动画根/客梯面板" index="0"]
+layers = 2
+visible = false
+
+[node name="Starboard" parent="门扇根/右门扇动画根/客梯面板" index="1"]
+layers = 2
+material_override = ExtResource("paint")
+instance_shader_parameters/spill = 0.155
+
+[node name="Jambs" parent="门扇根/右门扇动画根/客梯面板" index="2"]
+layers = 2
+visible = false
+
+[node name="客梯面板" parent="." instance=ExtResource("cladding")]
+
+[node name="Port" parent="客梯面板" index="0"]
+layers = 2
+visible = false
+
+[node name="Starboard" parent="客梯面板" index="1"]
+layers = 2
+visible = false
+
+[node name="Jambs" parent="客梯面板" index="2"]
+layers = 2
+material_override = ExtResource("paint")
+instance_shader_parameters/spill = 0.155
+
+[editable path="门扇根/左门扇动画根/客梯面板"]
+[editable path="门扇根/右门扇动画根/客梯面板"]
+[editable path="客梯面板"]

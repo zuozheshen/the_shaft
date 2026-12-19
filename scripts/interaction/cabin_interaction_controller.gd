@@ -476,10 +476,11 @@ func _set_hovered_hotspot(hotspot: InteractionHotspot3D) -> void:
 	_has_hovered_hotspot = true
 	_hovered_hotspot.set_hovered(true)
 	if _interaction_hint_label != null:
-		_interaction_hint_label.text = "%s　｜　%s" % [
-			hotspot.get_prompt_text(),
-			_view_controller.get_operation_hint(),
-		]
+		# 命中后只保留当前动作与对应设备的操作提示。
+		var prompt := hotspot.get_prompt_text()
+		if _input_mode == InputMode.GAMEPAD:
+			prompt += "　十字键/左摇杆选择　A 确认　右摇杆滚动　LB/RB 转向　View 核验　Menu 设置"
+		_interaction_hint_label.text = prompt
 
 
 func _clear_hovered_hotspot() -> void:

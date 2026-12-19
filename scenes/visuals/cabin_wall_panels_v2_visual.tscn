@@ -16,11 +16,20 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/models/art109_right_wall_m4_steel_art109_right_wall_m4_base_color.png" id="art109_m4_color"]
 
+[ext_resource type="Texture2D" path="res://assets/art/textures/elevator_cabin_v1/paint_normal.png" id="grain"]
+[ext_resource type="Texture2D" path="res://assets/art/textures/elevator_cabin_v1/paint_roughness.png" id="matte"]
+
 [sub_resource type="StandardMaterial3D" id="M4_Steel_Front_Left"]
 resource_name = "M4 摄影钢板（前 / 左）"
 cull_mode = 2
 albedo_texture = ExtResource("art109_m4_color")
-roughness = 0.85
+metallic_specular = 0.26
+roughness = 0.97
+roughness_texture = ExtResource("matte")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.13
+normal_texture = ExtResource("grain")
 texture_filter = 3
 uv1_scale = Vector3(1.1106840, 1.1106840, 1)
 uv1_offset = Vector3(0.495264, -0.3713162, 0)
@@ -29,7 +38,13 @@ uv1_offset = Vector3(0.495264, -0.3713162, 0)
 resource_name = "M4 摄影钢板（后）"
 cull_mode = 2
 albedo_texture = ExtResource("art109_m4_color")
-roughness = 0.85
+metallic_specular = 0.26
+roughness = 0.97
+roughness_texture = ExtResource("matte")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.13
+normal_texture = ExtResource("grain")
 texture_filter = 3
 uv1_scale = Vector3(-1.1106840, 1.1106840, 1)
 uv1_offset = Vector3(0.495264, -0.3713162, 0)
@@ -103,14 +118,17 @@ layers = 1
 material_override = ExtResource("trim")
 
 [node name="Panel_Rear_01" parent="墙板模型/CabinWallPanelsV2" index="20"]
+visible = false
 layers = 1
 material_override = SubResource("M4_Steel_Rear")
 
 [node name="Panel_Rear_02" parent="墙板模型/CabinWallPanelsV2" index="21"]
+visible = false
 layers = 1
 material_override = SubResource("M4_Steel_Rear")
 
 [node name="Panel_Rear_03" parent="墙板模型/CabinWallPanelsV2" index="22"]
+visible = false
 layers = 1
 material_override = SubResource("M4_Steel_Rear")
 
@@ -190,18 +208,22 @@ layers = 1
 material_override = ExtResource("trim")
 
 [node name="Fastener_Rear_01" parent="墙板模型/CabinWallPanelsV2" index="8"]
+visible = false
 layers = 1
 material_override = ExtResource("fastener")
 
 [node name="Fastener_Rear_02" parent="墙板模型/CabinWallPanelsV2" index="9"]
+visible = false
 layers = 1
 material_override = ExtResource("fastener")
 
 [node name="Fastener_Rear_03" parent="墙板模型/CabinWallPanelsV2" index="10"]
+visible = false
 layers = 1
 material_override = ExtResource("fastener")
 
 [node name="Fastener_Rear_04" parent="墙板模型/CabinWallPanelsV2" index="11"]
+visible = false
 layers = 1
 material_override = ExtResource("fastener")
 

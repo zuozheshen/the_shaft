@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://pfkh2fdm64ga"]
 
+[ext_resource type="PackedScene" path="res://scenes/visuals/duty_station.tscn" id="duty_station"]
+[ext_resource type="Material" path="res://assets/art/materials/door_switches.tres" id="door_switch"]
+[ext_resource type="Material" path="res://assets/art/materials/main_console_v2/monitor_enamel.tres" id="field_paint"]
 [ext_resource type="Script" uid="uid://bcuj85e0qibpq" path="res://scripts/presentation/elevator_movement_audio.gd" id="elevator_movement_audio"]
 [ext_resource type="AudioStream" uid="uid://7vwof084qst3" path="res://assets/audio/sfx/cabin/elevator_running.wav" id="elevator_running"]
 [ext_resource type="Script" uid="uid://bfnx7v1oyqct0" path="res://scripts/elevator/cabin_view_controller_3d.gd" id="1_wegik"]
@@ -246,7 +249,29 @@ outer_radius = 0.078
 rings = 24
 ring_segments = 6
 
+[sub_resource type="Shader" id="terminal_glass"]
+code = "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never;
+
+// 在实体屏面上叠加压边和弱反光，文字视口保持线性采样及原始坐标。
+void fragment() {
+    vec2 to_edge = min(UV,1.0-UV);
+    float scale = length(MODEL_MATRIX[0].xyz);
+    float edge = min(to_edge.x*1.64,to_edge.y);
+    float gasket = 0.68 * exp(-98.0 * edge) + 0.11*exp(-24.0*UV.y);
+    vec2 q = UV - vec2(0.767,0.104) + VIEW.xy*0.072;
+    float scatter = exp(-dot(q*vec2(2.95,4.36),q*vec2(2.95,4.36)));
+    float paired = abs(abs(q.y-0.351*q.x + 0.13*q.x*q.x)-0.021);
+    float bar = (1.0-smoothstep(0.001,0.024,paired))*(1.0-smoothstep(0.047,0.151,abs(q.x)));
+    ALBEDO = mix(vec3(0.107,0.132,0.153),vec3(0.0008),min(gasket*4.2,1.0));
+    ALPHA = gasket + (0.016 + scatter*0.106 + bar*0.097)*scale;
+}"
+
+[sub_resource type="ShaderMaterial" id="terminal_glass_finish"]
+shader = SubResource("terminal_glass")
+
 [sub_resource type="StandardMaterial3D" id="TerminalDisplayMaterial"]
+next_pass = SubResource("terminal_glass_finish")
 shading_mode = 0
 texture_filter = 1
 
@@ -381,6 +406,7 @@ material_override = ExtResource("66_wall")
 size = Vector3(3.8, 2.5, 0.2)
 
 [node name="后墙" type="CSGBox3D" parent="灰盒环境" unique_id=125213659]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1.8)
 material_override = ExtResource("66_wall")
 size = Vector3(3.8, 2.5, 0.2)
@@ -394,6 +420,8 @@ size = Vector3(0.2, 2.5, 3.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.25, 0)
 material_override = ExtResource("66_wall")
 size = Vector3(0.2, 2.5, 3.8)
+
+[node name="值守间装配" parent="灰盒环境" instance=ExtResource("duty_station")]
 
 [node name="基础收边" type="Node3D" parent="灰盒环境" unique_id=883200824]
 visible = false
@@ -417,7 +445,7 @@ mesh = SubResource("66_floor_trim")
 [node name="四壁与天花装配" parent="灰盒环境/装配结构V3" unique_id=566137894 instance=ExtResource("66_assembly")]
 
 [node name="右墙检修标签残痕" type="Decal" parent="灰盒环境"]
-transform = Transform3D(0, -1, 0, 0.05233596, 0, -0.9986295, 0.9986295, 0, 0.05233596, 1.671, 1.665, 1.105)
+transform = Transform3D(0, -1, 0, 0.05233596, 0, -0.9986295, 0.9986295, 0, 0.05233596, 1.671, 1.982, 1.134)
 size = Vector3(0.37, 0.04, 0.2467)
 texture_albedo = ExtResource("right_wall_label_residue")
 modulate = Color(0.92, 0.88, 0.8, 1)
@@ -439,10 +467,10 @@ normal_fade = 0.5
 cull_mask = 1
 
 [node name="右墙电气危险标识" type="Decal" parent="灰盒环境"]
-transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.671, 1.25, 1.19)
-size = Vector3(0.5, 0.036, 0.4395)
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 1.63, 1.24, 1.19)
+size = Vector3(0.289, 0.028, 0.254)
 texture_albedo = ExtResource("right_wall_electrical_hazard")
-albedo_mix = 0.78
+albedo_mix = 0.61
 upper_fade = 0.0
 lower_fade = 0.0
 normal_fade = 0.5
@@ -459,8 +487,26 @@ visible = false
 
 [node name="摄影主台" parent="操作台占位/主操作台定位/视觉资产" instance=ExtResource("110_main_photo")]
 
+[node name="open_cap" parent="操作台占位/主操作台定位/视觉资产/摄影主台/open/open_axis" index="0"]
+material_override = ExtResource("door_switch")
+
+[node name="open_mount" parent="操作台占位/主操作台定位/视觉资产/摄影主台/open" index="1"]
+material_override = ExtResource("door_switch")
+instance_shader_parameters/bezel = true
+
+[node name="close_cap" parent="操作台占位/主操作台定位/视觉资产/摄影主台/close/close_axis" index="0"]
+material_override = ExtResource("door_switch")
+
+[node name="close_mount" parent="操作台占位/主操作台定位/视觉资产/摄影主台/close" index="1"]
+material_override = ExtResource("door_switch")
+instance_shader_parameters/bezel = true
+
 [node name="control_deck" parent="操作台占位/主操作台定位/视觉资产/摄影主台" index="3"]
 surface_material_override/0 = ExtResource("110_deck_filter")
+
+[node name="crt_frame" parent="操作台占位/主操作台定位/视觉资产/摄影主台" index="4"]
+surface_material_override/0 = ExtResource("field_paint")
+surface_material_override/1 = ExtResource("field_paint")
 
 [node name="主台交互热点" type="Node3D" parent="操作台占位/主操作台定位" unique_id=266902568]
 
@@ -1031,6 +1077,7 @@ font_size = 22
 outline_size = 1
 
 [node name="电梯门" type="CSGBox3D" parent="操作台占位" unique_id=1785867298]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 2.85)
 size = Vector3(2.2, 2.7, 0.15)
 
@@ -1832,6 +1879,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0
 [node name="调试界面" type="CanvasLayer" parent="." unique_id=503277580]
 
 [node name="当前方向文本" type="Label" parent="调试界面" unique_id=225948649]
+visible = false
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 260.0
@@ -1840,9 +1888,10 @@ text = "当前方向：主操作台"
 
 [node name="操作提示文本" type="Label" parent="调试界面" unique_id=1157696205]
 offset_left = 24.0
-offset_top = 58.0
+offset_top = 21.0
 offset_right = 260.0
-offset_bottom = 82.0
+offset_bottom = 45.0
+modulate = Color(0.88, 0.85, 0.77, 0.84)
 text = "Q 左转　E 右转"
 
 [node name="操作台界面层" type="CanvasLayer" parent="." unique_id=1850028273]
@@ -1898,7 +1947,7 @@ offset_right = 80.0
 offset_bottom = -61.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "当前面向电梯门"
+text = ""
 horizontal_alignment = 1
 
 [node name="监控摄影棚定位" type="Node3D" parent="." unique_id=2057755537]

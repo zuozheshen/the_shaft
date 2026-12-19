@@ -2,6 +2,15 @@
 
 [ext_resource type="PackedScene" path="res://assets/art/models/left_archive_key.glb" id="1_model"]
 
+[ext_resource type="Material" path="res://assets/art/materials/moulded_switches.tres" id="keys"]
+
 [node name="档案栏目键视觉" type="Node3D"]
 
 [node name="Blender模型" parent="." instance=ExtResource("1_model")]
+
+[node name="低凸按钮帽" parent="Blender模型/档案栏目键" index="0"]
+material_override = ExtResource("keys")
+instance_shader_parameters/half_size = Vector2(0.064, 0.03)
+instance_shader_parameters/graphite = true
+
+[editable path="Blender模型"]
